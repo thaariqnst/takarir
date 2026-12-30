@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- No network access at all: the browser itself blocks every outgoing request from this page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121315">
+<title>Takarir</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231A1C1F'/%3E%3Crect x='5' y='15' width='14' height='3' rx='1.5' fill='%23F5CF4A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#121315; --panel:#1A1C1F; --button:#33363B; --button-hover:#3F434A; --video:#000000;
+  --text:#F1F1EF; --muted:#B4B6BA; --soft:#D0D2D5; --line:#2E3135; --rule:#383B40; --edge:#4A4D53; --field:#26282C;
+  --accent:#F5CF4A; --accent-hover:#FFE07A; --on-accent:#17150B; --error:#FFB4A8;
+  --radius:8px;
+  --font:-apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0;font-weight:inherit}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default;opacity:.45}
+svg{display:block;width:24px;height:24px;flex:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:var(--radius);background:var(--button);color:var(--text);font-size:15px;font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--button-hover)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn.big{min-height:48px;padding:0 24px;font-size:16px}
+.btn.square{width:44px;padding:0}
+.btn.square svg{width:20px;height:20px}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.link{color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6b6f76}
+.link:hover{color:var(--text)}
+.text-btn{flex:none;white-space:nowrap;min-height:44px;padding:0 12px;margin-right:-12px;color:var(--accent);font-size:15px;font-weight:600;border-radius:var(--radius)}
+.text-btn:hover{color:var(--accent-hover)}
+
+/* Start and list ------------------------------------------------ */
+.page{min-height:100%;display:flex;flex-direction:column;padding:32px 40px;gap:32px}
+.brand{font-size:20px;font-weight:700}
+#drop{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 24px;border:1.5px dashed var(--edge);border-radius:16px;text-align:center;transition:border-color .15s,background .15s}
+.dragging #drop{border-color:var(--accent);background:var(--panel)}
+#drop h1{max-width:760px;font-size:clamp(34px,5.4vw,56px);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+#drop h1 span{background:#000;color:var(--accent);padding:0 .25em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#drop p{max-width:480px;font-size:18px;line-height:1.5;color:var(--muted)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.page footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:14px;color:var(--muted)}
+
+#start header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lang{position:relative;flex:none;color:var(--muted)}
+.lang svg{position:absolute;left:12px;top:12px;width:20px;height:20px;pointer-events:none}
+.lang select{width:auto;padding-left:40px;border-color:transparent;background-color:transparent;color:var(--text);font-size:15px;font-weight:600}
+.lang option{background:var(--field);color:var(--text)}
+#list{gap:40px}
+#list header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+#list header .lang{margin-left:auto}
+#list header div:last-child{display:flex;flex-wrap:wrap;gap:8px}
+#list main{width:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+#list h1{font-size:36px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
+#list-sub{font-size:16px;color:var(--muted)}
+#open-all{margin-top:20px}
+#folders{display:flex;flex-direction:column;gap:32px}
+.folder-head{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
+.folder-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;margin-right:auto;text-align:left;border-radius:var(--radius)}
+.folder-name svg{width:20px;height:20px;color:var(--muted);transition:transform .15s}
+.folder-name[aria-expanded=true] svg{transform:rotate(90deg)}
+.folder-name:hover svg{color:var(--text)}
+.folder h2{font-size:20px;font-weight:600;line-height:1.3}
+.folder-head span{color:var(--muted);font-size:15px;white-space:nowrap}
+.folder-head .btn,.folder-head .remove{flex:none;white-space:nowrap}
+.folder-head .quiet{flex:none;white-space:nowrap}
+.folder-head .quiet,.folder-head .remove{min-height:44px;padding:0 12px;color:var(--muted);font-size:15px;font-weight:600;border-radius:var(--radius)}
+.folder-head .quiet:hover,.folder-head .remove:hover{color:var(--text);background:var(--panel)}
+.folder.locked .folder-head{margin-bottom:0;padding:12px 8px 12px 20px;border-radius:14px;background:var(--panel)}
+.folder.locked .folder-name{flex-direction:column;align-items:flex-start;gap:2px}
+.folder.locked .folder-name span{white-space:normal}
+.movie{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.movie:last-child{border-bottom:0}
+.movie>div:first-child{min-width:0;flex:1 1 300px}
+.movie h3{font-weight:600;font-size:17px;line-height:1.4}
+.movie p,.note{font-size:15px;line-height:1.5;color:var(--muted)}
+.movie .link{font-size:15px;margin-left:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.movie.card{justify-content:flex-start;gap:28px;padding:20px;border:0;border-radius:14px;background:var(--panel);margin-bottom:8px}
+.movie.card h3{font-size:22px;line-height:1.3;margin-bottom:6px}
+.movie.card .acts{gap:10px}
+.thumb{flex:1 1 300px;min-width:0;max-width:380px;aspect-ratio:16/9;border-radius:8px;background:var(--video);display:block}
+.movie.card>.about{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.dragging .movie.over{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:14px}
+.note{padding:12px 20px 0}
+
+/* Player -------------------------------------------------------- */
+#player{position:fixed;inset:0;display:flex;background:var(--video);z-index:1}
+#stage{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:var(--video);user-select:none;-webkit-user-select:none}
+#video{position:absolute;left:0;top:0;background:var(--video)}
+#subs{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:.12em;padding:0 24px;pointer-events:none;transition:bottom .16s ease-out}
+.cue{max-width:96%;padding:.12em .41em;line-height:1.35;font-weight:500;text-align:center;white-space:pre-wrap;text-wrap:balance}
+.cue b{font-weight:800}
+.bar{position:absolute;left:0;right:0;transition:opacity .2s;z-index:2}
+.bar.top{top:20px;padding:0 24px;display:flex;pointer-events:none}
+.pill{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 12px 2px 2px;border-radius:var(--radius);background:rgba(0,0,0,.6);pointer-events:auto}
+#btn-back{width:36px;height:36px}
+#btn-back svg{width:20px;height:20px}
+#movie-title{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.bottom{bottom:0;padding:0 24px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}
+.bar.bottom::before{content:"";position:absolute;inset:-48px 0 0;background:linear-gradient(#0000,#000d);pointer-events:none}
+.row{position:relative;display:flex;align-items:center;gap:4px}
+.icon{width:48px;height:48px;border-radius:var(--radius);display:inline-grid;place-items:center;position:relative;flex:none}
+.icon:hover{background:#ffffff1f}
+#btn-play svg{width:26px;height:26px}
+#btn-mute,#btn-repeat{width:44px}
+#btn-speed{width:auto;min-width:52px;padding:0 6px;font-weight:600;font-size:16px}
+#btn-cc{width:52px}
+#btn-cc svg{width:28px;height:28px}
+#btn-cc[aria-pressed=true],#btn-settings[aria-expanded=true]{color:var(--accent)}
+#time{margin-left:14px;font-size:15px;color:var(--soft);white-space:nowrap}
+.gap{flex:1}
+#volume{width:88px;--fill:var(--text)}
+.idle .bar{opacity:0;pointer-events:none}
+.idle #stage{cursor:none}
+.failed .bar.bottom{display:none}
+
+.menu{position:absolute;right:24px;bottom:76px;width:280px;max-width:calc(100% - 32px);max-height:min(420px,60vh);overflow:auto;padding:8px;border-radius:12px;background:var(--panel);box-shadow:0 12px 32px #000a;z-index:5;display:flex;flex-direction:column}
+.menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex:none;width:100%;padding:0 12px;border-radius:6px;font-size:16px;text-align:left}
+.menu button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button:hover,.menu button:focus-visible{background:var(--field)}
+.menu button:focus-visible{outline-offset:-2px}
+.menu button svg{width:18px;height:18px;color:var(--accent)}
+.menu button[role=menuitem]{justify-content:center;margin-top:4px;background:var(--button);font-size:15px;font-weight:600}
+.menu button[role=menuitem]:hover{background:var(--button-hover)}
+#menu-speed{width:180px}
+
+#osd{position:absolute;left:50%;top:18%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--radius);background:#1A1C1Fee;font-size:16px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:4}
+#osd.on{opacity:1}
+#osd svg{width:20px;height:20px;color:var(--accent)}
+#big-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;z-index:3}
+#big-play svg{width:34px;height:34px}
+#fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:80px 24px;background:var(--page);z-index:1}
+#fail div{max-width:480px}
+#fail h2{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin-bottom:12px}
+#fail p{color:var(--muted);font-size:16px;margin-bottom:10px}
+#fail .btn{margin-top:14px}
+#drop-hint{position:absolute;inset:16px;border:1.5px dashed var(--accent);border-radius:16px;background:#121315d9;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;z-index:6;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:var(--radius);background:var(--button);box-shadow:0 8px 28px #0008;font-size:15px;z-index:20;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+#toast.on{opacity:1;visibility:visible}
+#toast button{margin-left:14px;color:var(--accent);font-weight:600;padding:4px 2px}
+#toast.error{outline:1px solid var(--error);outline-offset:-1px}
+#stage #toast{position:absolute;bottom:auto;top:72px;max-width:min(520px,calc(100% - 32px))}
+
+/* Settings ------------------------------------------------------ */
+#settings{flex:0 0 380px;width:380px;background:var(--panel);display:flex;flex-direction:column;min-height:0;z-index:3}
+.set-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0;flex:none}
+.set-head h1{font-size:20px;font-weight:600}
+.set-head .lang{margin-left:auto}
+#btn-close{width:44px;height:44px;margin-right:-10px}
+#btn-close svg{width:22px;height:22px}
+[role=tablist]{display:flex;margin:16px 24px 0;border-bottom:1px solid var(--rule);flex:none}
+[role=tab]{flex:1;padding:12px 0;margin-bottom:-1px;text-align:center;border-bottom:2px solid transparent;color:var(--muted);font-size:15px;font-weight:600}
+[role=tab]:hover{color:var(--text)}
+[role=tab][aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+[role=tab]:focus-visible{outline-offset:-2px}
+.pane{flex:1;min-height:0;overflow:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px;scrollbar-color:var(--edge) transparent;scrollbar-width:thin}
+.pane>*{flex:none}
+.fields{display:flex;flex-direction:column;gap:8px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.field>div{display:flex;align-items:center;gap:10px}
+.field output{width:50px;text-align:right;font-variant-numeric:tabular-nums}
+.field input[type=range]{width:140px}
+#settings #bgOpacity{width:112px}
+.field>label,.field>span{white-space:nowrap}
+.hint{color:var(--muted);font-size:14px;line-height:1.45}
+select{appearance:none;-webkit-appearance:none;width:200px;height:44px;padding:0 40px 0 14px;border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;
+  background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B4B6BA' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center/16px 16px}
+select:hover:not(:disabled){border-color:#6b6f76}
+select:disabled{opacity:.5;cursor:default}
+.dots{margin-right:-9px}
+.field>.dots{gap:0}
+.dot{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative;cursor:pointer}
+.dot span{width:26px;height:26px;border-radius:50%;border:1px solid #85888E}
+.dot[aria-pressed=true] span,.dot.on span{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--accent)}
+.dot.custom span{background:conic-gradient(#f55,#fd4,#5d5,#4dd,#57f,#e5e,#f55)}
+.dot.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.dot.custom:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+.toggle{cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--edge);margin:0;position:relative;flex:none;cursor:pointer;transition:background .15s}
+.toggle input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--text);transition:transform .15s,background .15s}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{transform:translateX(18px);background:var(--on-accent)}
+.toggle:has(input:disabled){opacity:.5;cursor:default}
+.below{padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}
+.below .link{align-self:flex-start;min-height:32px;font-size:14px}
+
+input[type=range]{--p:0%;--fill:var(--accent);appearance:none;-webkit-appearance:none;width:100%;height:24px;margin:0;background:none;cursor:pointer;border-radius:4px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--fill) var(--p),var(--edge) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--fill)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--fill) var(--p),var(--edge) var(--p))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--fill)}
+.seek{position:relative}
+.seek input{display:block}
+#seek-tip{position:absolute;bottom:100%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:var(--panel);font-size:14px;pointer-events:none}
+
+.pane h2{font-size:16px;line-height:1.35;font-weight:600}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#delay-group{display:flex;flex-direction:column;gap:10px}
+#delay-group .head{align-items:baseline}
+#delay-reset{margin-right:auto;font-size:14px}
+.delay-value{font-size:24px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#delay{width:120px;field-sizing:content;min-width:1.6em;max-width:150px;padding:0 4px;text-align:right;border:0;border-radius:4px 4px 0 0;background:none;font-variant-numeric:tabular-nums;box-shadow:0 1px 0 var(--edge)}
+@supports (field-sizing:content){#delay{width:auto}}
+#delay:hover{box-shadow:0 1px 0 var(--muted)}
+#delay:focus{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px;box-shadow:none}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps .btn{padding:0}
+.lines-box{flex:1 0 auto!important;display:flex;flex-direction:column;gap:8px}
+.lines-box .head{min-height:36px}
+.lines-box .text-btn{min-height:36px}
+.seg{display:flex;background:var(--page);border-radius:var(--radius);padding:3px;gap:2px}
+.seg label{flex:1;position:relative;text-align:center;font-size:14px;font-weight:600;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:32px;border-radius:6px;color:var(--muted)}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:hover span{color:var(--text)}
+.seg input:checked+span{background:var(--button);color:var(--accent)}
+.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.search{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 4px 0 10px;border:1px solid var(--edge);border-radius:var(--radius);background:var(--field)}
+.search:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.search>svg{width:18px;height:18px;color:var(--muted)}
+.search input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none}
+.search input::placeholder{color:var(--muted);opacity:1}
+.search input:focus-visible{outline:none}
+#search-count{padding-right:6px;color:var(--muted);font-size:14px;white-space:nowrap}
+#search-clear{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+#search-clear:hover{color:var(--text);background:var(--button)}
+#search-clear svg{width:16px;height:16px}
+#no-lines{position:absolute;left:12px;right:12px;top:8px}
+.line mark{background:none;color:var(--accent);font-weight:700}
+.line.now mark{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.lines-wrap{position:relative;flex:1 1 112px;min-height:112px;margin:0 -12px}
+#lines{position:absolute;inset:0;overflow:auto;border-radius:var(--radius);scrollbar-color:var(--edge) transparent;scrollbar-width:thin}
+.line{display:flex;align-items:baseline;gap:14px;width:100%;min-height:40px;padding:9px 12px;border-radius:var(--radius);color:#D8DADD;font-size:15px;line-height:1.4;text-align:left;white-space:pre-line}
+.line time{flex-shrink:0;font-size:14px;font-variant-numeric:tabular-nums}
+.line:hover{background:var(--field)}
+.line.now{background:var(--accent);color:var(--on-accent)}
+.line:focus-visible{outline-offset:-2px}
+.line.now:focus-visible{outline-color:var(--on-accent);outline-offset:-4px}
+.picking #lines{outline:2px solid var(--accent);outline-offset:-1px}
+#follow{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);box-shadow:0 4px 16px #000c}
+.err{color:var(--error);font-size:14px}
+#pane-sync{gap:12px;padding-bottom:12px}
+#drift{padding-top:8px;gap:4px}
+#drift h2{flex:1}
+#drift-toggle{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;text-align:left;font-weight:600;border-radius:var(--radius)}
+#drift-toggle svg{width:20px;height:20px;margin-left:-4px;color:var(--muted);transition:transform .15s}
+#drift-toggle[aria-expanded=true] svg{transform:rotate(90deg)}
+#drift-toggle:hover svg{color:var(--text)}
+#drift-body{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.points button{min-height:60px;padding:8px 12px;border:1px dashed #7A7D83;border-radius:var(--radius);font-size:15px;font-weight:600;text-align:left;line-height:1.4}
+.points button:hover{background:var(--field)}
+.points button.set{border:1px solid var(--edge)}
+.points button[aria-pressed=true]{border:1px solid var(--accent)}
+.points small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:var(--muted)}
+
+dialog{background:var(--panel);color:var(--text);border:0;border-radius:14px;padding:24px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#000b}
+dialog h2{font-size:20px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+dialog h2 .icon{width:44px;height:44px;margin-right:-10px}
+dialog li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0;color:var(--muted)}
+kbd{font:600 13px/1 var(--font);background:var(--button);color:var(--text);border-radius:5px;padding:6px 9px;min-width:28px;display:inline-block;text-align:center}
+kbd+kbd{margin-left:4px}
+
+@media (max-width:760px){
+  .page{padding:20px 16px;gap:20px}
+  #list{gap:28px}
+  #drop p{font-size:16px}
+  .movie:not(.card){padding:16px 0}
+  .folder-head{flex-wrap:wrap}
+  .folder.locked .folder-head .btn{margin-right:4px}
+  .note{padding:12px 0 0}
+  #player{flex-direction:column}
+  #settings{flex:0 0 56%;width:100%}
+  #volume{display:none}
+  .bar.top{top:12px;padding:0 12px}
+  .bar.bottom{padding-left:12px;padding-right:12px}
+  .menu{right:12px}
+  .row{gap:0}
+  .icon,#btn-cc{width:44px}
+  #time{margin-left:4px;font-size:14px}
+}
+@media (max-width:480px){
+  .icon,#btn-cc,#btn-mute,#btn-repeat{width:40px}
+  #btn-speed{min-width:44px}
+  #time .total{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></g></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9.500 5 5m0-5-5 5"/></g></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M10.500 10.500a2.200 2.200 0 1 0 0 3M17.500 10.500a2.200 2.200 0 1 0 0 3"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></g></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 5v5h5"/><path d="M5 10a8 8 0 1 1-1 5"/></g></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11h-9l-4.500 4v-4H4z"/><path d="M8.500 9v3M12 8v5M15.500 9v3"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></g></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A1.5 1.5 0 0 1 4.500 6h4.700l2 2.500h8.300A1.500 1.500 0 0 1 21 10v7.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-seek" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 6 6 6-6 6M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-seekback" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m19 6-6 6 6 6M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></g></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></g></symbol>
+</svg>
+
+<!-- Start -->
+<div class="page" id="start">
+  <header>
+    <div class="brand">Takarir</div>
+    <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+  </header>
+  <main id="drop">
+    <h1 data-i18n="startTitle"></h1>
+    <p data-i18n="startText"></p>
+    <div class="choices">
+      <button class="btn big primary" data-act="folder" data-i18n="chooseFolder"></button>
+      <button class="btn big" data-act="files" data-i18n="chooseFiles"></button>
+    </div>
+  </main>
+  <footer><span data-i18n="filesStay"></span><span data-i18n="formats"></span></footer>
+</div>
+
+<!-- Movie list -->
+<div class="page" id="list" hidden>
+  <header>
+    <div class="brand">Takarir</div>
+    <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+    <div><button class="btn" data-act="files" data-i18n="addFiles"></button><button class="btn" data-act="folder" data-i18n="addFolder"></button></div>
+  </header>
+  <main>
+    <div><h1 id="list-title" tabindex="-1"></h1><p id="list-sub"></p><button class="btn big primary" id="open-all" hidden data-i18n="allowAll"></button></div>
+    <div id="folders"></div>
+  </main>
+</div>
+
+<!-- Player -->
+<div id="player" hidden>
+  <div id="stage">
+    <video id="video" playsinline preload="auto"></video>
+    <div id="subs"></div>
+    <div id="fail" role="alert" hidden><div><h2 id="fail-title"></h2><p id="fail-text"></p><p id="fail-tip"></p><button class="btn big primary" id="fail-back" data-i18n="failBack"></button></div></div>
+    <button id="big-play" data-i18n-aria-label="play" hidden><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+    <div id="osd" role="status"></div>
+
+    <div class="bar top">
+      <div class="pill">
+        <button class="icon" id="btn-back" data-i18n-aria-label="backToMovies" data-i18n-title="backToMovies"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h1 id="movie-title"></h1>
+      </div>
+    </div>
+
+    <div class="bar bottom" id="controls">
+      <div class="seek">
+        <div id="seek-tip" class="num" hidden></div>
+        <input type="range" id="seek" min="0" max="0" step="0.01" value="0" data-i18n-aria-label="seek">
+      </div>
+      <div class="row">
+        <button class="icon" id="btn-play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="icon" id="btn-repeat" data-i18n-aria-label="repeatLine" data-i18n-title="repeatLineKey"><svg aria-hidden="true"><use href="#i-repeat"/></svg></button>
+        <button class="icon" id="btn-mute"><svg aria-hidden="true"><use href="#i-vol"/></svg></button>
+        <input type="range" id="volume" min="0" max="1" step="0.05" value="1" data-i18n-aria-label="volume">
+        <div id="time" class="num"><span id="t-now">0:00</span><span class="total"> / <span id="t-dur">0:00</span></span></div>
+        <div class="gap"></div>
+        <button class="icon" id="btn-speed" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-speed" data-i18n-title="speed"></button>
+        <button class="icon" id="btn-cc" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-cc" aria-pressed="false" data-i18n-aria-label="pickSubs" data-i18n-title="subsKey"><svg aria-hidden="true"><use href="#i-cc"/></svg></button>
+        <button class="icon" id="btn-settings" aria-expanded="false" aria-controls="settings" data-i18n-aria-label="settings" data-i18n-title="settingsKey"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="icon" id="btn-full"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+      </div>
+      <div class="menu" id="menu-speed" role="menu" data-i18n-aria-label="speed" hidden></div>
+      <div class="menu" id="menu-cc" role="menu" data-i18n-aria-label="subs" hidden></div>
+    </div>
+    <div id="drop-hint" hidden data-i18n="dropHint"></div>
+  </div>
+
+  <aside id="settings" aria-labelledby="set-title" hidden>
+    <div class="set-head">
+      <h1 id="set-title" data-i18n="settings"></h1>
+      <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+      <button class="icon" id="btn-close" data-i18n-aria-label="closeSettings" data-i18n-title="closeSettingsKey"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div role="tablist" data-i18n-aria-label="settings">
+      <button role="tab" id="tab-style" aria-controls="pane-style" aria-selected="true" data-i18n="tabStyle"></button>
+      <button role="tab" id="tab-sync" aria-controls="pane-sync" aria-selected="false" tabindex="-1" data-i18n="tabSync"></button>
+      <button role="tab" id="tab-audio" aria-controls="pane-audio" aria-selected="false" tabindex="-1" data-i18n="tabAudio"></button>
+    </div>
+
+    <div class="pane" id="pane-style" role="tabpanel" aria-labelledby="tab-style">
+      <div class="fields">
+        <div class="field"><label for="font" data-i18n="font"></label><select id="font"></select></div>
+        <div class="field"><label for="size" data-i18n="size"></label><div><input type="range" id="size" min="50" max="300" step="5"><output id="size-out" for="size"></output></div></div>
+        <div class="field"><span id="l-color" data-i18n="textColor"></span><div class="dots" role="group" aria-labelledby="l-color" id="sw-color"></div></div>
+        <div class="field"><label for="opacity" data-i18n="opacity"></label><div><input type="range" id="opacity" min="25" max="100" step="5"><output id="opacity-out" for="opacity"></output></div></div>
+        <div class="field"><span id="l-bg" data-i18n="background"></span><div class="dots" role="group" aria-labelledby="l-bg" id="sw-bg"></div></div>
+        <div class="field"><label for="bgOpacity" data-i18n="bgOpacity"></label><div><input type="range" id="bgOpacity" min="0" max="100" step="5"><output id="bgOpacity-out" for="bgOpacity"></output></div></div>
+        <div class="field"><label for="edge" data-i18n="edge"></label><select id="edge"><option value="none" data-i18n="edgeNone"></option><option value="outline" data-i18n="edgeOutline"></option><option value="shadow" data-i18n="edgeShadow"></option></select></div>
+        <div class="field"><label for="place" data-i18n="place"></label><select id="place"><option value="bar" data-i18n="placeBar"></option><option value="picture" data-i18n="placePicture"></option></select></div>
+        <p class="hint" id="bar-hint" hidden data-i18n="noBar"></p>
+        <div class="field"><label for="vpos" data-i18n="vpos"></label><div><input type="range" id="vpos" min="0" max="100" step="1"><output id="vpos-out" for="vpos"></output></div></div>
+        <label class="field toggle"><span data-i18n="lift"></span><input type="checkbox" role="switch" id="lift" aria-describedby="lift-hint"></label>
+        <p class="hint" id="lift-hint" data-i18n="liftHint"></p>
+      </div>
+      <button class="btn" id="style-reset" data-i18n="styleReset"></button>
+      <div class="below">
+        <label class="field toggle"><span data-i18n="hideSounds"></span><input type="checkbox" role="switch" id="hideSounds" aria-describedby="sounds-hint"></label>
+        <p class="hint" id="sounds-hint" data-i18n="hideSoundsHint"></p>
+        <label class="field toggle"><span data-i18n="hideAds"></span><input type="checkbox" role="switch" id="hideAds" aria-describedby="ads-hint"></label>
+        <p class="hint" id="ads-hint" data-i18n="hideAdsHint"></p>
+        <div class="field"><label for="encoding" data-i18n="encoding"></label><select id="encoding" aria-describedby="encoding-hint"></select></div>
+        <p class="hint" id="encoding-hint" data-i18n="encodingHint"></p>
+        <button class="link" id="btn-keys" data-i18n="shortcuts"></button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-sync" role="tabpanel" aria-labelledby="tab-sync" hidden>
+      <div class="empty" id="sync-empty">
+        <p data-i18n="syncEmpty"></p>
+        <button class="btn" data-act="subs" data-i18n="addSubsMore"></button>
+      </div>
+      <section id="delay-group">
+        <div class="head">
+          <h2><label for="delay" data-i18n="delay"></label></h2>
+          <button class="link" id="delay-reset" data-i18n-aria-label="resetDelay" data-i18n="reset"></button>
+          <span class="delay-value"><input type="text" id="delay" value="0" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="delay-hint"> <span data-i18n="ms"></span></span>
+        </div>
+        <div class="steps">
+          <button class="btn" data-delay="-500">−500</button>
+          <button class="btn" data-delay="-50">−50</button>
+          <button class="btn" data-delay="50">+50</button>
+          <button class="btn" data-delay="500">+500</button>
+        </div>
+        <p class="hint" id="delay-hint" data-i18n="delayHint"></p>
+      </section>
+      <section class="lines-box" id="lines-box">
+        <div class="head">
+          <h2 id="l-lines"></h2>
+          <button class="text-btn" id="pick-cancel" hidden data-i18n="cancel"></button>
+          <button class="text-btn" id="undo" hidden data-i18n="undo"></button>
+        </div>
+        <div class="seg" role="radiogroup" data-i18n-aria-label="whenClick">
+          <label><input type="radio" name="mode" value="sync"><span data-i18n="modeSync"></span></label>
+          <label><input type="radio" name="mode" value="jump"><span data-i18n="modeJump"></span></label>
+        </div>
+        <div class="search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="text" id="search" data-i18n-placeholder="search" data-i18n-aria-label="search" aria-describedby="search-count" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <span id="search-count" class="num" role="status"></span>
+          <button id="search-clear" data-i18n-aria-label="clearSearch" data-i18n-title="clearSearchKey" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <p class="hint" id="mode-hint" role="status"></p>
+        <p class="err" id="drift-err" role="alert" hidden></p>
+        <div class="lines-wrap">
+          <div id="lines" role="group" aria-labelledby="l-lines"></div>
+          <p class="hint" id="no-lines" hidden></p>
+          <button class="btn small" id="follow" hidden data-i18n="toCurrent"></button>
+        </div>
+      </section>
+      <section class="below" id="drift">
+        <div class="head"><h2><button id="drift-toggle" aria-expanded="false" aria-controls="drift-body"><svg aria-hidden="true"><use href="#i-chev"/></svg><span data-i18n="drift"></span></button></h2><button class="link" id="fix-reset" data-i18n-aria-label="resetFix" data-i18n="reset"></button></div>
+        <div id="drift-body" hidden>
+        <div class="points">
+          <button id="set-start" aria-pressed="false"><span data-i18n="startPoint"></span><small id="pt-start"></small></button>
+          <button id="set-end" aria-pressed="false"><span data-i18n="endPoint"></span><small id="pt-end"></small></button>
+        </div>
+        <div class="field"><label for="fps" data-i18n="fps"></label><select id="fps" aria-describedby="fix-status"><option value="none" data-i18n="fpsNone"></option><option value="up" data-i18n="fpsUp"></option><option value="down" data-i18n="fpsDown"></option></select></div>
+        <p class="hint" id="fix-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="pane" id="pane-audio" role="tabpanel" aria-labelledby="tab-audio" hidden>
+      <h2 id="l-boost" data-i18n="boost"></h2>
+      <div class="seg" role="radiogroup" aria-labelledby="l-boost" aria-describedby="boost-hint">
+        <label><input type="radio" name="boost" value="off"><span data-i18n="off"></span></label>
+        <label><input type="radio" name="boost" value="low"><span data-i18n="low"></span></label>
+        <label><input type="radio" name="boost" value="high"><span data-i18n="high"></span></label>
+      </div>
+      <p class="hint" id="boost-hint" data-i18n="boostHint"></p>
+    </div>
+  </aside>
+</div>
+
+<div id="toast" role="status"></div>
+
+<dialog id="keys" aria-labelledby="keys-title">
+  <h2><span id="keys-title" data-i18n="shortcuts"></span><button class="icon" id="keys-close" data-i18n-aria-label="close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></h2>
+  <ul>
+    <li><span data-i18n="keyPlay"></span> <span><kbd data-i18n="keySpace"></kbd></span></li>
+    <li><span data-i18n="keySeek"></span> <span><kbd>←</kbd><kbd>→</kbd></span></li>
+    <li><span data-i18n="keyRepeat"></span> <span><kbd>R</kbd></span></li>
+    <li><span data-i18n="volume"></span> <span><kbd>↑</kbd><kbd>↓</kbd></span></li>
+    <li><span data-i18n="keyDelay"></span> <span><kbd>G</kbd><kbd>H</kbd></span></li>
+    <li><span data-i18n="keySubs"></span> <span><kbd>C</kbd></span></li>
+    <li><span data-i18n="search"></span> <span><kbd>/</kbd></span></li>
+    <li><span data-i18n="boost"></span> <span><kbd>B</kbd></span></li>
+    <li><span data-i18n="fullscreen"></span> <span><kbd>F</kbd></span></li>
+    <li><span data-i18n="mute"></span> <span><kbd>M</kbd></span></li>
+    <li><span data-i18n="settings"></span> <span><kbd>S</kbd></span></li>
+    <li><span data-i18n="keyList"></span> <span><kbd>?</kbd></span></li>
+  </ul>
+</dialog>
+
+<input type="file" id="in-files" accept=".mp4,.m4v,.mov,.webm,.srt" multiple hidden data-i18n-aria-label="pickFiles">
+<input type="file" id="in-folder" webkitdirectory multiple hidden data-i18n-aria-label="pickFolder">
+<input type="file" id="in-subs" accept=".srt" multiple hidden data-i18n-aria-label="pickSubs">
+
+<script>
+(() => {
+'use strict';
+
+/* ================================================================
+   Helpers
+   ================================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const on = (el, types, fn, opt) => types.split(' ').forEach(t => el.addEventListener(t, fn, opt));
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.filter(k => k != null && k !== false));
+  return el;
+}
+function icon(name) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  const use = document.createElementNS(NS, 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(use);
+  return svg;
+}
+const setIcon = (btn, name) => btn.querySelector('use').setAttribute('href', '#i-' + name);
+
+function fmt(sec) {
+  const neg = sec < 0;
+  const s = Math.floor(Math.abs(sec) || 0);
+  const hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
+  return (neg ? '−' : '') + (hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`);
+}
+function fmtDelay(ms) {
+  const sign = ms > 0 ? '+' : ms < 0 ? '−' : '';
+  return tr('delayMs', { delay: sign + num(Math.abs(ms)) });
+}
+const short = (s, n = 42) => { s = s.replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+
+/* ================================================================
+   Interface text
+   ================================================================ */
+// Every text of the interface, one block per language. English is the reference: a text that is missing elsewhere is shown in English.
+// {name} is filled in by tr(). Texts with { one, other } are chosen by the number {n}. [[...]] marks the highlighted words of a title.
+const LOCALES = {
+  en: {
+    languageName: 'English',
+
+    // Start
+    startTitle: 'Watch movies with [[subtitles in sync.]]',
+    startText: 'Drop a movie and its subtitles here. Files with matching names are paired automatically.',
+    chooseFolder: 'Choose folder',
+    chooseFiles: 'Choose files',
+    filesStay: 'Files stay on your computer. Nothing is uploaded.',
+    formats: 'MP4 video, SRT subtitles',
+    pickFiles: 'Choose movies and subtitles',
+    pickFolder: 'Choose a folder',
+    pickSubs: 'Choose subtitles',
+    fileTypes: 'Movies and subtitles',
+    // Movie list
+    addFiles: 'Add files',
+    addFolder: 'Add folder',
+    allowAll: 'Allow access to all',
+    moviesFound: { one: '{n} movie found', other: '{n} movies found' },
+    yourFolders: 'Your folders',
+    paired: { one: '{n} has matching subtitles.', other: '{n} have matching subtitles.' },
+    pairedNone: 'None have matching subtitles.',
+    foldersLocked: 'Allow access to see your movies. Your browser asks again each time the page was closed.',
+    foldersEmpty: 'No movies in these folders right now.',
+    singleFiles: 'Single files',
+    quoted: '“{name}”',
+    remove: 'Remove',
+    removeHint: 'Only removes it from this list. The files stay on your computer.',
+    removeNamed: 'Remove {name} from this list',
+    folderMissing: "Can't find this folder. It may have been moved, renamed, or unplugged.",
+    folderWaiting: 'Waiting for your permission.',
+    tryAgain: 'Try again',
+    tryAgainNamed: 'Try again: {name}',
+    allow: 'Allow access',
+    allowNamed: 'Allow access: {name}',
+    alreadyListed: { one: '{n} movie from this folder is already listed under {places}.', other: '{n} movies from this folder are already listed under {places}.' },
+    folderNoMovies: 'No movies in this folder.',
+    notMatched: 'Not matched to a movie: {names}. Drop the file on the right movie, or use Add subtitles.',
+    movies: { one: '{n} movie', other: '{n} movies' },
+    untilClosed: 'Until you close this page',
+    openFolder: 'Open folder',
+    openFolderNamed: 'Open folder: {name}',
+    openFolderOf: 'Open the folder of {name}',
+    addSubs: 'Add subtitles',
+    addSubsTo: 'Add subtitles to {name}',
+    addMore: 'Add more',
+    subsList: 'Subtitles: {names}',
+    noSubsFound: 'No matching subtitles found. Drop an SRT here or add one.',
+    savedDelay: 'Saved delay: {delay}',
+    savedDelayDrift: 'Saved delay: {delay}, drift corrected',
+    finished: 'Finished',
+    resumeFrom: 'Resume from {time}',
+    startOver: 'Start over',
+    ofMovie: ': {name}',
+    sceneAt: 'Scene at {time}',
+
+    // Adding files
+    unmatchedOne: "{name} didn't match by name. Add it from the CC menu.",
+    unmatchedMany: { other: "{n} subtitles didn't match by name. Add them from the CC menu." },
+    noMovieOne: "{name} doesn't match a movie by name. Drop the file on the right movie.",
+    noMovieMany: { other: "{n} subtitles don't match a movie by name. Drop the file on the right movie." },
+    cantPlay: "Takarir can't play {type} files. Use an MP4 instead.",
+    noMovies: 'No movies found. Takarir plays MP4 files with SRT subtitles.',
+    noMoviesIn: 'No movies found in “{name}”. Takarir plays MP4 files with SRT subtitles.',
+    subsReady: { one: '{n} subtitle ready. Now add the movie (MP4).', other: '{n} subtitles ready. Now add the movie (MP4).' },
+    subsAdded: { one: 'Added {n} subtitle.', other: 'Added {n} subtitles.' },
+    folderRemoved: '“{name}” removed from this list. Nothing on your computer was deleted.',
+    undo: 'Undo',
+    accessDeniedOne: "Your browser didn't allow access to “{name}”. Choose Allow access to try again.",
+    accessDeniedMany: { other: "Your browser didn't allow access to {n} folders. Choose Allow access to try again." },
+    onlySrt: 'Only SRT subtitles are supported.',
+    trackAdded: '{track} added.',
+    fileAddedTo: '{name} added to {movie}.',
+    subTooLarge: '{name} is too large to be a subtitle file.',
+    subUnreadable: "Couldn't read {name}. It may have been moved or deleted.",
+    subEmpty: 'No subtitles found in {name}. Check that it is a valid SRT file.',
+    folderUnreadable: "Couldn't read that folder. Try Choose files instead.",
+    dropUnreadable: "Couldn't read that folder. Try Choose folder or Choose files instead.",
+    fileUnreadable: "Couldn't read that file. It may have been moved or deleted.",
+    folderUnopenable: "Couldn't open that folder. It may have been moved, renamed, or unplugged.",
+    storageBlocked: "Your browser is blocking storage, so positions and settings won't be remembered next time.",
+
+    // Subtitle names
+    forced: 'Forced',
+    trackLabel: '{language} ({details})',
+    trackTwin: '{track} {n}',
+
+    // Player
+    play: 'Play',
+    playKey: 'Play (Space)',
+    pause: 'Pause',
+    pauseKey: 'Pause (Space)',
+    backToMovies: 'Back to movies',
+    seek: 'Seek',
+    seekValue: '{time} of {total}',
+    repeatLine: 'Repeat line',
+    repeatLineKey: 'Repeat line (R)',
+    mute: 'Mute',
+    muteKey: 'Mute (M)',
+    unmute: 'Unmute',
+    unmuteKey: 'Unmute (M)',
+    volume: 'Volume',
+    muted: 'Muted',
+    percent: '{n}%',
+    speed: 'Playback speed',
+    speedNow: 'Playback speed, {n}×',
+    rate: '{n}×',
+    rateNormal: '{n}× (normal)',
+    subsKey: 'Subtitles (C)',
+    subs: 'Subtitles',
+    off: 'Off',
+    addSubsMore: 'Add subtitles…',
+    settings: 'Settings',
+    settingsKey: 'Settings (S)',
+    fullscreen: 'Fullscreen',
+    fullscreenKey: 'Fullscreen (F)',
+    exitFullscreen: 'Exit fullscreen',
+    exitFullscreenKey: 'Exit fullscreen (F)',
+    fullscreenBlocked: 'Fullscreen is blocked by the browser.',
+    dropHint: 'Drop to add subtitles',
+    silentMovie: "This movie will play without sound. Its audio is {codec}, which this browser can't decode.",
+    boostUnavailable: "Dialogue boost isn't available right now. The movie plays with its normal sound.",
+
+    // Movies that cannot be played
+    failBack: 'Choose another movie',
+    failTitle: "This movie can't be played here",
+    failUnreadable: "This file can't be read",
+    failUnreadableText: 'It may have been moved, renamed, or deleted since you opened it.',
+    failUnreadableTip: 'Choose the file again to keep watching.',
+    failCodec: "The picture uses {codec}, which this browser can't decode.",
+    failCodecTip: 'Convert the movie to H.264 video with AAC audio, for example with HandBrake, then open the new file.',
+    failHevcTip: 'Try the other browser (Chrome or Edge) first, since support depends on your computer. Otherwise convert the movie to H.264 with AAC audio, for example with HandBrake.',
+    failDamaged: "The video is H.264, but the file is damaged, incomplete, or uses a profile this browser can't decode.",
+    failDamagedTip: 'If you just downloaded it, check that the download finished. Converting it again to standard H.264 can also help.',
+    failNoVideo: 'No video that this browser understands was found in the file. It may be damaged or incomplete.',
+    failNoVideoTip: 'Takarir plays MP4 files with H.264 video and AAC audio.',
+
+    // On-screen indicator
+    volumeNow: 'Volume {n}%',
+    back5: '−5 s  {time}',
+    forward5: '+5 s  {time}',
+    delayNow: 'Delay {delay}',
+    noSubsAdded: 'No subtitles added',
+    subsOff: 'Subtitles off',
+    noSubsOn: 'No subtitles on',
+    nothingToRepeat: 'No line to repeat yet',
+    repeatFrom: 'Repeat line  {time}',
+    boostOff: 'Dialogue boost: Off',
+    boostLow: 'Dialogue boost: Low',
+    boostHigh: 'Dialogue boost: High',
+    settingsClosed: 'Settings closed',
+
+    // Settings: subtitle style
+    closeSettings: 'Close settings',
+    closeSettingsKey: 'Close settings (S)',
+    tabStyle: 'Subtitle style',
+    tabSync: 'Sync',
+    tabAudio: 'Audio',
+    font: 'Font',
+    size: 'Size',
+    opacity: 'Text opacity',
+    bgOpacity: 'Background opacity',
+    edge: 'Character edge',
+    place: 'Position',
+    vpos: 'Vertical position',
+    encoding: 'Text encoding',
+    textColor: 'Text color',
+    background: 'Background',
+    edgeNone: 'None',
+    edgeOutline: 'Outline',
+    edgeShadow: 'Drop shadow',
+    placeBar: 'In the black bar',
+    placePicture: 'Over the picture',
+    noBar: 'The picture fills the player at this size, so there is no black bar right now.',
+    lift: 'Move picture up',
+    liftHint: 'Makes the black bar below the picture taller.',
+    styleReset: 'Reset to default',
+    styleResetDone: 'Subtitle style reset.',
+    hideSounds: 'Hide sound descriptions',
+    hideSoundsHint: 'Like [door creaks], (sighs), and speaker names in capitals.',
+    hideAds: 'Hide ads',
+    hideAdsHint: 'Lines with web addresses or subtitle credits.',
+    encodingHint: 'Change this if letters look garbled.',
+    shortcuts: 'Keyboard shortcuts',
+    sample: 'This is how your subtitles look',
+    font_sans: 'Sans',
+    font_serif: 'Serif',
+    font_mono: 'Monospace',
+    font_casual: 'Casual',
+    color_white: 'White',
+    color_yellow: 'Yellow',
+    color_cyan: 'Cyan',
+    color_green: 'Green',
+    color_black: 'Black',
+    color_gray: 'Gray',
+    color_navy: 'Navy',
+    customColor: 'Custom color',
+    customText: 'Custom text color',
+    customBg: 'Custom background color',
+
+    // Text encodings
+    auto: 'Automatic',
+    autoNow: 'Automatic ({encoding})',
+    'enc_utf-8': 'UTF-8',
+    'enc_windows-1252': 'Western (Windows-1252)',
+    'enc_windows-1250': 'Central European (Windows-1250)',
+    'enc_windows-1251': 'Cyrillic (Windows-1251)',
+    'enc_koi8-r': 'Cyrillic (KOI8-R)',
+    'enc_windows-1253': 'Greek (Windows-1253)',
+    'enc_windows-1254': 'Turkish (Windows-1254)',
+    'enc_windows-1255': 'Hebrew (Windows-1255)',
+    'enc_windows-1256': 'Arabic (Windows-1256)',
+    'enc_windows-1257': 'Baltic (Windows-1257)',
+    'enc_windows-1258': 'Vietnamese (Windows-1258)',
+    'enc_windows-874': 'Thai (Windows-874)',
+    enc_gb18030: 'Chinese, Simplified (GB18030)',
+    enc_big5: 'Chinese, Traditional (Big5)',
+    enc_shift_jis: 'Japanese (Shift JIS)',
+    'enc_euc-kr': 'Korean (EUC-KR)',
+    'enc_utf-16le': 'UTF-16 LE',
+    'enc_utf-16be': 'UTF-16 BE',
+    encodingFailed: "That encoding doesn't work for this file.",
+
+    // Settings: sync
+    syncEmpty: 'No subtitles are on. Pick a track from the CC menu, or add a file.',
+    delay: 'Delay',
+    reset: 'Reset',
+    resetDelay: 'Reset delay',
+    resetFix: 'Reset correction',
+    ms: 'ms',
+    delayMs: '{delay} ms',
+    msEarlier: { one: '{n} millisecond earlier', other: '{n} milliseconds earlier' },
+    msLater: { one: '{n} millisecond later', other: '{n} milliseconds later' },
+    delayHint: 'Plus shows subtitles later, minus earlier.',
+    clickHear: 'Click the line you hear now',
+    clickGo: 'Click a line to go there',
+    cancel: 'Cancel',
+    whenClick: 'When you click a line',
+    modeSync: 'Sync',
+    modeJump: 'Jump',
+    search: 'Search lines',
+    clearSearch: 'Clear search',
+    clearSearchKey: 'Clear search (Esc)',
+    lines: { one: '{n} line', other: '{n} lines' },
+    noLines: 'No lines found',
+    allHidden: 'Every line in this file is hidden. See Subtitle style.',
+    toCurrent: 'Back to current line',
+    lineAt: '“{line}” now appears at {time}.',
+    undone: 'Undone. Delay is {delay}.',
+    lineAfterEnd: 'That line is after the end of the movie.',
+
+    // Settings: drift
+    drift: 'Drifting further out of sync?',
+    startPoint: 'Start point',
+    endPoint: 'End point',
+    pickLine: 'Pick a line',
+    clickLine: 'Click the line now',
+    matchedAt: 'Matched at {time}',
+    setsStart: 'This sets the start point.',
+    setsEnd: 'This sets the end point.',
+    nextEnd: 'Now go to a scene near the end, then choose End point.',
+    nextStart: 'Now go to a scene near the start, then choose Start point.',
+    pointsApplied: 'Two-point sync applied.',
+    fixApplied: 'Frame rate fix applied.',
+    fixRemoved: 'Correction removed.',
+    sameLine: 'Both points use the same line. Pick a different line, near the other end of the movie.',
+    sameMoment: 'Both points were set at the same moment. Move to another scene before setting the second one.',
+    tooClose: 'These lines are only {gap} apart. Pick two lines at least {need} apart, ideally near the start and end.',
+    pointsMismatch: "These two points don't fit together. Check that each line is the one you heard.",
+    fps: 'Frame rate fix',
+    fpsNone: 'None',
+    fpsUp: '23.976 → 25 fps',
+    fpsDown: '25 → 23.976 fps',
+    fixUp: 'Subtitles made for 23.976 fps, movie runs at 25. They now run faster.',
+    fixDown: 'Subtitles made for 25 fps, movie runs at 23.976. They now run slower.',
+    fixPoints: 'Two-point sync in use. Subtitle speed ×{speed}.',
+    fixHint: 'Lines come later and later: 23.976 → 25. Earlier and earlier: 25 → 23.976.',
+
+    // Settings: audio
+    boost: 'Dialogue boost',
+    low: 'Low',
+    high: 'High',
+    boostHint: 'Makes voices clearer and softens sudden loud sounds. Used for every movie.',
+
+    // Interface language
+    uiLanguage: 'Interface language',
+    autoLanguage: 'Auto',
+
+    // Keyboard shortcuts
+    close: 'Close',
+    keySpace: 'Space',
+    keyPlay: 'Play or pause',
+    keySeek: 'Back or forward 5 seconds',
+    keyRepeat: 'Repeat the last line',
+    keyDelay: 'Subtitles 50 ms earlier or later',
+    keySubs: 'Subtitles on or off',
+    keyList: 'This list'
+  },
+  id: {
+    languageName: 'Indonesia',
+
+    // Start
+    startTitle: 'Nonton film dengan [[subtitle yang pas.]]',
+    startText: 'Taruh film dan subtitle-nya di sini. File dengan nama yang cocok dipasangkan otomatis.',
+    chooseFolder: 'Pilih folder',
+    chooseFiles: 'Pilih file',
+    filesStay: 'File tetap di komputer ini. Tidak ada yang diunggah.',
+    formats: 'Video MP4, subtitle SRT',
+    pickFiles: 'Pilih film dan subtitle',
+    pickFolder: 'Pilih folder',
+    pickSubs: 'Pilih subtitle',
+    fileTypes: 'Film dan subtitle',
+    // Movie list
+    addFiles: 'Tambah file',
+    addFolder: 'Tambah folder',
+    allowAll: 'Izinkan semua',
+    moviesFound: '{n} film ditemukan',
+    yourFolders: 'Folder tersimpan',
+    paired: '{n} film sudah punya subtitle yang cocok.',
+    pairedNone: 'Belum ada film yang punya subtitle yang cocok.',
+    foldersLocked: 'Beri izin akses untuk melihat film. Browser meminta izin lagi setelah halaman ini ditutup.',
+    foldersEmpty: 'Saat ini tidak ada film di folder-folder ini.',
+    singleFiles: 'File satuan',
+    quoted: '“{name}”',
+    remove: 'Hapus',
+    removeHint: 'Hanya menghapus dari daftar ini. File di komputer tidak dihapus.',
+    removeNamed: 'Hapus {name} dari daftar ini',
+    folderMissing: 'Folder tidak ditemukan. Mungkin sudah dipindahkan, diganti namanya, atau perangkatnya dilepas.',
+    folderWaiting: 'Menunggu izin akses.',
+    tryAgain: 'Coba lagi',
+    tryAgainNamed: 'Coba lagi: {name}',
+    allow: 'Izinkan akses',
+    allowNamed: 'Izinkan akses: {name}',
+    alreadyListed: '{n} film dari folder ini sudah ada di {places}.',
+    folderNoMovies: 'Tidak ada film di folder ini.',
+    notMatched: 'Belum cocok dengan film mana pun: {names}. Taruh file di film yang sesuai, atau pakai Tambah subtitle.',
+    movies: '{n} film',
+    untilClosed: 'Sampai halaman ini ditutup',
+    openFolder: 'Buka folder',
+    openFolderNamed: 'Buka folder: {name}',
+    openFolderOf: 'Buka folder tempat {name}',
+    addSubs: 'Tambah subtitle',
+    addSubsTo: 'Tambah subtitle ke {name}',
+    addMore: 'Tambah lagi',
+    subsList: 'Subtitle: {names}',
+    noSubsFound: 'Belum ada subtitle yang cocok. Taruh file SRT di sini atau tambahkan.',
+    savedDelay: 'Delay tersimpan: {delay}',
+    savedDelayDrift: 'Delay tersimpan: {delay}, kecepatan dikoreksi',
+    finished: 'Selesai ditonton',
+    resumeFrom: 'Lanjutkan dari {time}',
+    startOver: 'Mulai dari awal',
+    ofMovie: ': {name}',
+    sceneAt: 'Adegan di {time}',
+
+    // Adding files
+    unmatchedOne: 'Nama {name} tidak cocok dengan film. Tambahkan dari menu CC.',
+    unmatchedMany: 'Nama {n} subtitle tidak cocok dengan film. Tambahkan dari menu CC.',
+    noMovieOne: 'Nama {name} tidak cocok dengan film mana pun. Taruh file di film yang sesuai.',
+    noMovieMany: 'Nama {n} subtitle tidak cocok dengan film mana pun. Taruh file di film yang sesuai.',
+    cantPlay: 'Takarir tidak bisa memutar file {type}. Pakai file MP4.',
+    noMovies: 'Film tidak ditemukan. Takarir memutar file MP4 dengan subtitle SRT.',
+    noMoviesIn: 'Film tidak ditemukan di “{name}”. Takarir memutar file MP4 dengan subtitle SRT.',
+    subsReady: '{n} subtitle siap. Sekarang tambahkan filmnya (MP4).',
+    subsAdded: '{n} subtitle ditambahkan.',
+    folderRemoved: '“{name}” dihapus dari daftar ini. File di komputer tidak dihapus.',
+    undo: 'Urungkan',
+    accessDeniedOne: 'Browser tidak mengizinkan akses ke “{name}”. Pilih Izinkan akses untuk mencoba lagi.',
+    accessDeniedMany: 'Browser tidak mengizinkan akses ke {n} folder. Pilih Izinkan akses untuk mencoba lagi.',
+    onlySrt: 'Hanya subtitle SRT yang didukung.',
+    trackAdded: '{track} ditambahkan.',
+    fileAddedTo: '{name} ditambahkan ke {movie}.',
+    subTooLarge: '{name} terlalu besar untuk file subtitle.',
+    subUnreadable: '{name} tidak bisa dibaca. Mungkin sudah dipindahkan atau dihapus.',
+    subEmpty: 'Tidak ada subtitle di {name}. Pastikan file SRT-nya valid.',
+    folderUnreadable: 'Folder itu tidak bisa dibaca. Coba Pilih file.',
+    dropUnreadable: 'Folder itu tidak bisa dibaca. Coba Pilih folder atau Pilih file.',
+    fileUnreadable: 'File itu tidak bisa dibaca. Mungkin sudah dipindahkan atau dihapus.',
+    folderUnopenable: 'Folder itu tidak bisa dibuka. Mungkin sudah dipindahkan, diganti namanya, atau perangkatnya dilepas.',
+    storageBlocked: 'Browser memblokir penyimpanan, jadi posisi film dan pengaturan tidak akan diingat.',
+
+    // Subtitle names
+    forced: 'Forced',
+    trackLabel: '{language} ({details})',
+    trackTwin: '{track} {n}',
+
+    // Player
+    play: 'Putar',
+    playKey: 'Putar (Spasi)',
+    pause: 'Jeda',
+    pauseKey: 'Jeda (Spasi)',
+    backToMovies: 'Kembali ke daftar film',
+    seek: 'Posisi film',
+    seekValue: '{time} dari {total}',
+    repeatLine: 'Ulang dialog',
+    repeatLineKey: 'Ulang dialog (R)',
+    mute: 'Bisukan',
+    muteKey: 'Bisukan (M)',
+    unmute: 'Bunyikan',
+    unmuteKey: 'Bunyikan (M)',
+    volume: 'Volume',
+    muted: 'Dibisukan',
+    percent: '{n}%',
+    speed: 'Kecepatan putar',
+    speedNow: 'Kecepatan putar, {n}×',
+    rate: '{n}×',
+    rateNormal: '{n}× (normal)',
+    subsKey: 'Subtitle (C)',
+    subs: 'Subtitle',
+    off: 'Mati',
+    addSubsMore: 'Tambah subtitle…',
+    settings: 'Pengaturan',
+    settingsKey: 'Pengaturan (S)',
+    fullscreen: 'Layar penuh',
+    fullscreenKey: 'Layar penuh (F)',
+    exitFullscreen: 'Keluar dari layar penuh',
+    exitFullscreenKey: 'Keluar dari layar penuh (F)',
+    fullscreenBlocked: 'Browser memblokir layar penuh.',
+    dropHint: 'Lepaskan untuk menambah subtitle',
+    silentMovie: 'Film ini diputar tanpa suara. Audionya {codec}, yang tidak didukung browser ini.',
+    boostUnavailable: 'Penguat dialog sedang tidak tersedia. Film diputar dengan suara biasa.',
+
+    // Movies that cannot be played
+    failBack: 'Pilih film lain',
+    failTitle: 'Film ini tidak bisa diputar di sini',
+    failUnreadable: 'File ini tidak bisa dibaca',
+    failUnreadableText: 'Mungkin sudah dipindahkan, diganti namanya, atau dihapus sejak dibuka.',
+    failUnreadableTip: 'Pilih lagi filenya untuk lanjut menonton.',
+    failCodec: 'Gambarnya memakai {codec}, yang tidak didukung browser ini.',
+    failCodecTip: 'Konversikan film ke video H.264 dengan audio AAC, misalnya dengan HandBrake, lalu buka file yang baru.',
+    failHevcTip: 'Coba dulu di browser lain (Chrome atau Edge), karena dukungannya tergantung komputer. Kalau tetap tidak bisa, konversikan film ke H.264 dengan audio AAC, misalnya dengan HandBrake.',
+    failDamaged: 'Videonya H.264, tetapi filenya rusak, tidak lengkap, atau memakai profil yang tidak didukung browser ini.',
+    failDamagedTip: 'Kalau baru diunduh, pastikan unduhannya sudah selesai. Mengonversinya lagi ke H.264 standar juga bisa membantu.',
+    failNoVideo: 'Tidak ada video yang dikenali browser ini di dalam file. Mungkin filenya rusak atau tidak lengkap.',
+    failNoVideoTip: 'Takarir memutar file MP4 dengan video H.264 dan audio AAC.',
+
+    // On-screen indicator
+    volumeNow: 'Volume {n}%',
+    back5: '−5 dtk  {time}',
+    forward5: '+5 dtk  {time}',
+    delayNow: 'Delay {delay}',
+    noSubsAdded: 'Belum ada subtitle',
+    subsOff: 'Subtitle mati',
+    noSubsOn: 'Tidak ada subtitle aktif',
+    nothingToRepeat: 'Belum ada dialog untuk diulang',
+    repeatFrom: 'Ulang dialog  {time}',
+    boostOff: 'Penguat dialog: Mati',
+    boostLow: 'Penguat dialog: Rendah',
+    boostHigh: 'Penguat dialog: Tinggi',
+    settingsClosed: 'Pengaturan ditutup',
+
+    // Settings: subtitle style
+    closeSettings: 'Tutup pengaturan',
+    closeSettingsKey: 'Tutup pengaturan (S)',
+    tabStyle: 'Gaya subtitle',
+    tabSync: 'Sync',
+    tabAudio: 'Audio',
+    font: 'Font',
+    size: 'Ukuran',
+    opacity: 'Opasitas teks',
+    bgOpacity: 'Opasitas latar',
+    edge: 'Tepi huruf',
+    place: 'Posisi',
+    vpos: 'Posisi vertikal',
+    encoding: 'Encoding teks',
+    textColor: 'Warna teks',
+    background: 'Warna latar',
+    edgeNone: 'Tanpa tepi',
+    edgeOutline: 'Garis tepi',
+    edgeShadow: 'Bayangan',
+    placeBar: 'Di bar hitam',
+    placePicture: 'Di atas gambar',
+    noBar: 'Gambar memenuhi pemutar di ukuran ini, jadi saat ini tidak ada bar hitam.',
+    lift: 'Geser gambar ke atas',
+    liftHint: 'Bar hitam di bawah gambar jadi lebih tinggi.',
+    styleReset: 'Kembalikan ke bawaan',
+    styleResetDone: 'Gaya subtitle dikembalikan ke bawaan.',
+    hideSounds: 'Sembunyikan deskripsi suara',
+    hideSoundsHint: 'Seperti [pintu berderit], (menghela napas), dan nama pembicara berhuruf kapital.',
+    hideAds: 'Sembunyikan iklan',
+    hideAdsHint: 'Baris berisi alamat web atau kredit pembuat subtitle.',
+    encodingHint: 'Ubah ini kalau hurufnya tampil berantakan.',
+    shortcuts: 'Shortcut keyboard',
+    sample: 'Seperti inilah tampilan subtitle',
+    font_sans: 'Sans',
+    font_serif: 'Serif',
+    font_mono: 'Monospace',
+    font_casual: 'Kasual',
+    color_white: 'Putih',
+    color_yellow: 'Kuning',
+    color_cyan: 'Sian',
+    color_green: 'Hijau',
+    color_black: 'Hitam',
+    color_gray: 'Abu-abu',
+    color_navy: 'Biru tua',
+    customColor: 'Warna lain',
+    customText: 'Warna teks lain',
+    customBg: 'Warna latar lain',
+
+    // Text encodings
+    auto: 'Otomatis',
+    autoNow: 'Otomatis ({encoding})',
+    'enc_utf-8': 'UTF-8',
+    'enc_windows-1252': 'Eropa Barat (Windows-1252)',
+    'enc_windows-1250': 'Eropa Tengah (Windows-1250)',
+    'enc_windows-1251': 'Kiril (Windows-1251)',
+    'enc_koi8-r': 'Kiril (KOI8-R)',
+    'enc_windows-1253': 'Yunani (Windows-1253)',
+    'enc_windows-1254': 'Turki (Windows-1254)',
+    'enc_windows-1255': 'Ibrani (Windows-1255)',
+    'enc_windows-1256': 'Arab (Windows-1256)',
+    'enc_windows-1257': 'Baltik (Windows-1257)',
+    'enc_windows-1258': 'Vietnam (Windows-1258)',
+    'enc_windows-874': 'Thai (Windows-874)',
+    enc_gb18030: 'Tionghoa Sederhana (GB18030)',
+    enc_big5: 'Tionghoa Tradisional (Big5)',
+    enc_shift_jis: 'Jepang (Shift JIS)',
+    'enc_euc-kr': 'Korea (EUC-KR)',
+    'enc_utf-16le': 'UTF-16 LE',
+    'enc_utf-16be': 'UTF-16 BE',
+    encodingFailed: 'Encoding itu tidak cocok untuk file ini.',
+
+    // Settings: sync
+    syncEmpty: 'Tidak ada subtitle aktif. Pilih dari menu CC, atau tambahkan file.',
+    delay: 'Delay',
+    reset: 'Reset',
+    resetDelay: 'Reset delay',
+    resetFix: 'Reset koreksi',
+    ms: 'ms',
+    delayMs: '{delay} ms',
+    msEarlier: '{n} milidetik lebih cepat',
+    msLater: '{n} milidetik lebih lambat',
+    delayHint: 'Plus: subtitle lebih lambat. Minus: lebih cepat.',
+    clickHear: 'Klik dialog yang terdengar',
+    clickGo: 'Klik dialog untuk ke adegannya',
+    cancel: 'Batal',
+    whenClick: 'Saat dialog diklik',
+    modeSync: 'Sync',
+    modeJump: 'Lompat',
+    search: 'Cari dialog',
+    clearSearch: 'Kosongkan pencarian',
+    clearSearchKey: 'Kosongkan pencarian (Esc)',
+    lines: '{n} dialog',
+    noLines: 'Dialog tidak ditemukan',
+    allHidden: 'Semua dialog di file ini disembunyikan. Lihat Gaya subtitle.',
+    toCurrent: 'Ke dialog sekarang',
+    lineAt: '“{line}” sekarang muncul di {time}.',
+    undone: 'Diurungkan. Delay sekarang {delay}.',
+    lineAfterEnd: 'Dialog itu ada setelah akhir film.',
+
+    // Settings: drift
+    drift: 'Subtitle makin meleset?',
+    startPoint: 'Titik awal',
+    endPoint: 'Titik akhir',
+    pickLine: 'Pilih dialog',
+    clickLine: 'Klik dialognya',
+    matchedAt: 'Cocok di {time}',
+    setsStart: 'Ini menentukan titik awal.',
+    setsEnd: 'Ini menentukan titik akhir.',
+    nextEnd: 'Sekarang buka adegan dekat akhir film, lalu pilih Titik akhir.',
+    nextStart: 'Sekarang buka adegan dekat awal film, lalu pilih Titik awal.',
+    pointsApplied: 'Sync dua titik diterapkan.',
+    fixApplied: 'Koreksi frame rate diterapkan.',
+    fixRemoved: 'Koreksi dihapus.',
+    sameLine: 'Kedua titik memakai dialog yang sama. Pilih dialog lain, di dekat ujung film yang satunya.',
+    sameMoment: 'Kedua titik ditentukan pada saat yang sama. Pindah ke adegan lain sebelum menentukan titik kedua.',
+    tooClose: 'Jarak kedua dialog hanya {gap}. Pilih dua dialog yang berjarak minimal {need}, sebaiknya dekat awal dan akhir film.',
+    pointsMismatch: 'Kedua titik ini tidak selaras. Pastikan dialog yang dipilih memang yang terdengar.',
+    fps: 'Frame rate',
+    fpsNone: 'Tanpa koreksi',
+    fpsUp: '23,976 → 25 fps',
+    fpsDown: '25 → 23,976 fps',
+    fixUp: 'Subtitle dibuat untuk 23,976 fps, filmnya 25 fps. Sekarang subtitle berjalan lebih cepat.',
+    fixDown: 'Subtitle dibuat untuk 25 fps, filmnya 23,976 fps. Sekarang subtitle berjalan lebih lambat.',
+    fixPoints: 'Sync dua titik aktif. Kecepatan subtitle ×{speed}.',
+    fixHint: 'Dialog makin terlambat: 23,976 → 25. Makin cepat: 25 → 23,976.',
+
+    // Settings: audio
+    boost: 'Penguat dialog',
+    low: 'Rendah',
+    high: 'Tinggi',
+    boostHint: 'Memperjelas percakapan dan meredam suara yang tiba-tiba keras. Berlaku untuk semua film.',
+
+    // Interface language
+    uiLanguage: 'Bahasa tampilan',
+    autoLanguage: 'Auto',
+
+    // Keyboard shortcuts
+    close: 'Tutup',
+    keySpace: 'Spasi',
+    keyPlay: 'Putar atau jeda',
+    keySeek: 'Mundur atau maju 5 detik',
+    keyRepeat: 'Ulang dialog terakhir',
+    keyDelay: 'Subtitle 50 ms lebih cepat atau lambat',
+    keySubs: 'Subtitle nyala atau mati',
+    keyList: 'Daftar ini'
+  }
+};
+let locale = 'en';
+const num = (n, options) => n.toLocaleString(locale, options);
+const listOf = (items, lang = locale) => new Intl.ListFormat(lang, { type: 'unit', style: 'short' }).format(items);
+const percent = n => tr('percent', { n: Math.round(n) });
+function tr(key, vars = {}, want = locale) {
+  const lang = Object.hasOwn(LOCALES[want], key) ? want : 'en';
+  let text = LOCALES[lang][key];
+  if (typeof text !== 'string') text = text[new Intl.PluralRules(lang).select(vars.n)] ?? text.other;
+  return text.replace(/\{(\w+)\}/g, (all, name) => {
+    const v = typeof vars[name] === 'function' ? vars[name]() : vars[name];
+    return typeof v === 'number' ? num(v) : v ?? all;
+  });
+}
+// For messages that stay on screen for a while: a text that is looked up each time it is shown, so it follows the language.
+const say = (key, vars) => () => tr(key, vars);
+const trouble = (key, vars) => Object.assign(new Error(key), { say: say(key, vars) });
+// Fills in the texts of the page itself. They are always added as text, never as HTML.
+function paintText() {
+  for (const el of $$('[data-i18n]')) el.replaceChildren(...tr(el.dataset.i18n).split(/\[\[|\]\]/).map((x, i) => i % 2 ? h('span', {}, x) : x).filter(Boolean));
+  for (const attr of ['aria-label', 'title', 'placeholder']) for (const el of $$(`[data-i18n-${attr}]`)) el.setAttribute(attr, tr(el.getAttribute(`data-i18n-${attr}`)));
+  for (const b of $$('[data-delay]')) b.setAttribute('aria-label', tr(b.dataset.delay < 0 ? 'msEarlier' : 'msLater', { n: Math.abs(b.dataset.delay) }));
+}
+
+/* ================================================================
+   Storage: localStorage when allowed, memory otherwise
+   ================================================================ */
+const store = (() => {
+  const PREFIX = 'takarir:', mem = new Map();
+  let ls = null;
+  try {
+    const s = window.localStorage;
+    s.setItem(PREFIX + 'test', '1');
+    s.removeItem(PREFIX + 'test');
+    ls = s;
+  } catch { /* blocked: keep everything in memory */ }
+  return {
+    persistent: !!ls,
+    get(key) {
+      try { return JSON.parse((ls && ls.getItem(PREFIX + key)) ?? mem.get(key) ?? 'null'); }
+      catch { return null; }
+    },
+    set(key, value) {
+      const json = JSON.stringify(value);
+      mem.set(key, json);
+      try { ls?.setItem(PREFIX + key, json); } catch { /* full or blocked */ }
+    }
+  };
+})();
+
+/* ---- Interface language ----
+   'auto' follows the browser: its first language that is in LOCALES, else English. Kept apart from the subtitle language in prefs. */
+let uiLang = store.get('language');
+if (typeof uiLang !== 'string' || !Object.hasOwn(LOCALES, uiLang)) uiLang = 'auto';
+function setLocale() {
+  const wanted = (navigator.languages || []).map(l => l.toLowerCase().split('-')[0]);
+  locale = uiLang !== 'auto' ? uiLang : wanted.find(l => Object.hasOwn(LOCALES, l)) || 'en';
+  document.documentElement.lang = locale;
+}
+setLocale();
+
+const STYLE_DEFAULTS = Object.freeze({
+  place: 'bar', lift: true, barPos: null, picPos: null,
+  font: 'sans', size: 100, color: '#FFFFFF', opacity: 100,
+  bg: '#000000', bgOpacity: 75, edge: 'none'
+});
+const prefs = (() => {
+  const p = store.get('prefs') || {}, st = p.style || {}, style = { ...STYLE_DEFAULTS };
+  for (const k in style) {
+    const ok = k.endsWith('Pos') ? st[k] === null || typeof st[k] === 'number' : typeof st[k] === typeof style[k];
+    if (ok) style[k] = st[k];
+  }
+  return {
+    style,
+    volume: typeof p.volume === 'number' ? clamp(p.volume, 0, 1) : 1,
+    muted: p.muted === true,
+    rate: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].includes(p.rate) ? p.rate : 1,
+    mode: p.mode === 'jump' ? 'jump' : 'sync',
+    boost: ['low', 'high'].includes(p.boost) ? p.boost : 'off',
+    hideSounds: p.hideSounds === true,
+    hideAds: p.hideAds === true,
+    lang: typeof p.lang === 'string' ? p.lang : null     // language of the subtitles you chose last
+  };
+})();
+const savePrefs = () => store.set('prefs', prefs);
+
+/* ================================================================
+   SRT
+   ================================================================ */
+const CLOCK = String.raw`(?:(\d{1,3})\s*:\s*)?(\d{1,2})\s*:\s*(\d{1,2})(?:\s*[,.:]\s*(\d{1,3}))?`;
+const TIMING = new RegExp(`^\\s*${CLOCK}\\s*(?:-{1,3}\\s?>|[–—]>|→)\\s*${CLOCK}(.*)$`);
+const COORDS = /^\s*(?:(?:X1|X2|Y1|Y2|align|position|line|size|vertical|region)\s*:\s*\S+\s*)+$/i;
+
+const clock = (hh, mm, ss, ms) => (+hh || 0) * 3600 + +mm * 60 + +ss + (ms ? +ms.padEnd(3, '0') / 1000 : 0);
+
+function parseSRT(text) {
+  const lines = text.replace(/^\uFEFF/, '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n').split('\n');
+  const marks = [];
+  lines.forEach((l, i) => { const m = TIMING.exec(l); if (m) marks.push({ i, m }); });
+
+  // The counter above a timing line is optional, so decide case by case whether a number is a counter or dialogue.
+  let counter = null;
+  const dropCounter = (body) => {
+    let end = body.length;
+    while (end && !body[end - 1].trim()) end--;
+    const last = end ? body[end - 1].trim() : '';
+    if (!/^\d+$/.test(last)) return { body: body.slice(0, end), next: null };
+    const touching = end === body.length;
+    const afterBlank = end < 2 || !body[end - 2].trim();
+    const inOrder = counter !== null && +last === counter + 1;
+    const isCounter = inOrder || (touching && (afterBlank ? end > 1 || counter === null : true));
+    return isCounter ? { body: body.slice(0, end - 1), next: +last } : { body: body.slice(0, end), next: null };
+  };
+  if (marks.length) counter = dropCounter(lines.slice(0, marks[0].i)).next;
+
+  const cues = [];
+  marks.forEach(({ i, m }, n) => {
+    const last = n === marks.length - 1;
+    let body = lines.slice(i + 1, last ? lines.length : marks[n + 1].i);
+    if (!last) { const r = dropCounter(body); body = r.body; counter = r.next ?? (counter === null ? null : counter + 1); }
+    if (m[9].trim() && !COORDS.test(m[9])) body.unshift(m[9]);
+    const start = clock(m[1], m[2], m[3], m[4]);
+    let end = clock(m[5], m[6], m[7], m[8]);
+    const runs = parseMarkup(body.map(l => l.trim()).filter(Boolean).join('\n'));
+    const plain = runs.map(r => r.text).join('').trim();
+    if (!plain) return;
+    if (end <= start) end = start + clamp(plain.length * 0.06, 1.2, 6);
+    cues.push({ start, end, runs, plain });
+  });
+  cues.sort((a, b) => a.start - b.start);
+  return cues;
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: '\u00A0' };
+// Only <i>, <b>, <u> mean something. <font> is dropped; everything else stays visible as plain text.
+function parseMarkup(src) {
+  src = src.replace(/\{\\[^}]*\}/g, '');
+  const state = { i: false, b: false, u: false }, runs = [];
+  const push = t => {
+    if (!t) return;
+    t = t.replace(/&(amp|lt|gt|quot|apos|#39|nbsp);/g, (_, e) => ENTITIES[e]);
+    runs.push({ text: t, i: state.i, b: state.b, u: state.u });
+  };
+  const TAG = /<\s*(\/?)\s*(?:([ibu])|font(?:\s[^>]*)?)\s*\/?\s*>/gi;
+  let at = 0, m;
+  while ((m = TAG.exec(src))) {
+    push(src.slice(at, m.index));
+    if (m[2]) state[m[2].toLowerCase()] = !m[1];
+    at = TAG.lastIndex;
+  }
+  push(src.slice(at));
+  return runs;
+}
+/* ---- Hiding sound descriptions and ads ----
+   Works on copies: the parsed lines and their times stay as they are, so switching off brings everything back. */
+const HOLE = '\uE000';   // marks where something was taken out, until the line is tidied up
+function replaceInRuns(runs, re, fn) {
+  const text = runs.map(r => r.text).join(''), out = [];
+  const copy = (from, to) => {
+    let at = 0;
+    for (const r of runs) {
+      const a = Math.max(from, at), b = Math.min(to, at + r.text.length);
+      if (a < b) out.push({ ...r, text: r.text.slice(a - at, b - at) });
+      at += r.text.length;
+    }
+  };
+  const styleAt = i => { let at = 0; for (const r of runs) { at += r.text.length; if (i < at) return r; } return runs.at(-1); };
+  let end = 0;
+  for (const m of text.matchAll(re)) {
+    const now = fn(m);
+    if (now === m[0]) continue;
+    copy(end, m.index);
+    if (now) out.push({ ...styleAt(m.index), text: now });
+    end = m.index + m[0].length;
+  }
+  if (!end) return runs;
+  copy(end, text.length);
+  return out;
+}
+const BRACKETS = /\[[^[\]]*\]|\([^()]*\)|（[^（）]*）/g;
+// A name in capitals at the start of a line: "JOHN:", "- MAN 2:", ">> DR. LEE:". Not "Note:", "10:30", "A:", or "HTTP://".
+const SPEAKER = /^([^\S\n]*(?:(?:[-–—‐]|>>+|\uE000)[^\S\n]*)*)(\p{Lu}[\p{Lu}\p{M}\d .'’&#-]{0,28}[\p{Lu}\p{M}\d.)])[^\S\n]*(?:\uE000[^\S\n]*)?:(?![\d/])/gmu;
+const NOT_A_NAME = /^(?:NOTE|WARNING|CAUTION|DANGER|ATTENTION|P\.?S\.?|[AP]\.?M\.?)$/;
+function hideSounds(runs) {
+  const before = runs;
+  for (let again = true; again;) {   // from the inside out, for brackets within brackets
+    const next = replaceInRuns(runs, BRACKETS, m => /[\p{L}♪♫♬♩\uE000]/u.test(m[0]) ? HOLE : m[0]);
+    again = next !== runs; runs = next;
+  }
+  runs = replaceInRuns(runs, SPEAKER, m => (m[2].match(/\p{Lu}/gu) || []).length < 2 || m[2].trim().split(/\s+/).length > 4 || NOT_A_NAME.test(m[2].trim()) ? m[0] : m[1] + HOLE);
+  runs = replaceInRuns(runs, /^[^\S\n]*(?:\uE000[^\S\n]*)+:/gm, () => HOLE);            // "[JOHN]: Hi"
+  // Lines with nothing left to read, and lines with only music signs.
+  runs = replaceInRuns(runs, /^[^\n]*(?:\n|$)/gm, m => {
+    const line = m[0], empty = !/[\p{L}\p{N}]/u.test(line);
+    return empty && (line.includes(HOLE) || /[♪♫♬♩]/.test(line) || /^\s*#+(?:\s*#+)*\s*$/.test(line)) ? '' : line;
+  });
+  if (runs === before) return runs;
+  runs = replaceInRuns(runs, /[^\S\n]*(?:\uE000[^\S\n]*)+(?=[,.!?;:…]|$)/gm, () => '');
+  runs = replaceInRuns(runs, /^[^\S\n]*(?:\uE000[^\S\n]*)+/gm, () => '');
+  runs = replaceInRuns(runs, /[^\S\n]*(?:\uE000[^\S\n]*)+/g, m => /\s/.test(m[0]) ? ' ' : '');
+  return replaceInRuns(runs, /\n+$/g, () => '');
+}
+const WEB = /(?:https?:\/\/|\bwww\.)\S|(?<![@\w.-])[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|xyz|tv|io|cc|ws|ru|mx)(?![\w@-])|\byts\.[a-z]{2}\b|\bopen ?subtitles\b/i;
+const CREDITS = [
+  /^\W*(?:(?:fan)?subtitles?|subtitled|subtitling|subs|captions?|captioned|captioning|closed captions?|re-?sync(?:ed|hroni[sz]ed)?|sync(?:ed|hroni[sz]ed|hroni[sz]ation)?|transcript|transcription|transcribed)\b[^.!?\n]{0,40}\bby\b/im,
+  /^\W*(?:Translat(?:ed|ion)|TRANSLAT(?:ED|ION))(?: and [\w-]+)? (?:by|BY)\b\W*(?:\p{Lu}|$)/u,
+  /^\W*(?:diterjemahkan oleh|terjemahan oleh|penerjemah\s*:|alih bahasa\s*:|(?:subtitle|sub|takarir|teks) oleh|(?:re)?sync oleh|sinkronisasi oleh)/i,
+  /\brate this subtitle\b|\badvertise your product or brand\b|\bbecome (?:a )?VIP member\b/i
+];
+const isAd = text => WEB.test(text) || CREDITS.some(re => re.test(text));
+const setMaxEnds = cues => { let max = -Infinity; for (const c of cues) c.maxEnd = max = Math.max(max, c.end); return cues; };
+function visibleCues(all) {
+  if (!prefs.hideSounds && !prefs.hideAds) return setMaxEnds(all);
+  const out = [];
+  for (const c of all) {
+    if (prefs.hideAds && isAd(c.plain)) continue;
+    const runs = prefs.hideSounds ? hideSounds(c.runs) : c.runs;
+    if (runs === c.runs) { out.push({ ...c }); continue; }
+    const plain = runs.map(r => r.text).join('').trim();
+    if (plain) out.push({ start: c.start, end: c.end, runs, plain });
+  }
+  return setMaxEnds(out);
+}
+
+function renderRuns(runs) {
+  const frag = document.createDocumentFragment();
+  for (const r of runs) {
+    let node = document.createTextNode(r.text);
+    for (const t of ['u', 'b', 'i']) if (r[t]) { const el = document.createElement(t); el.append(node); node = el; }
+    frag.append(node);
+  }
+  return frag;
+}
+
+const ENCODINGS = [
+  'utf-8', 'windows-1252', 'windows-1250', 'windows-1251', 'koi8-r', 'windows-1253', 'windows-1254', 'windows-1255', 'windows-1256', 'windows-1257',
+  'windows-1258', 'windows-874', 'gb18030', 'big5', 'shift_jis', 'euc-kr', 'utf-16le', 'utf-16be'
+];
+function decode(bytes, enc) {
+  if (enc && enc !== 'auto') return { text: new TextDecoder(enc).decode(bytes), used: enc };
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) return { text: new TextDecoder('utf-16le').decode(bytes), used: 'utf-16le' };
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) return { text: new TextDecoder('utf-16be').decode(bytes), used: 'utf-16be' };
+  // UTF-16 without a BOM: nearly every other byte is zero.
+  const probe = bytes.subarray(0, 400), zeros = [0, 0];
+  probe.forEach((b, i) => { if (!b) zeros[i & 1]++; });
+  if (zeros[1] > probe.length * 0.3) return { text: new TextDecoder('utf-16le').decode(bytes), used: 'utf-16le' };
+  if (zeros[0] > probe.length * 0.3) return { text: new TextDecoder('utf-16be').decode(bytes), used: 'utf-16be' };
+  try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), used: 'utf-8' }; }
+  catch { return { text: new TextDecoder('windows-1252').decode(bytes), used: 'windows-1252' }; }
+}
+
+/* ================================================================
+   File names and languages
+   ================================================================ */
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm)$/i, SUB_EXT = /\.srt$/i, OTHER_VIDEO = /\.(mkv|avi|wmv|flv|ts|m2ts|mpg|mpeg)$/i;
+const LANGS = new Map();
+`en eng english|id ind indonesian indonesia bahasa|ms may msa malay|jv jav javanese|su sun sundanese|ar ara arabic|bg bul bulgarian|bn ben bengali
+|ca cat catalan|cs cze ces czech|da dan danish|de ger deu german deutsch|el gre ell greek|es spa spanish espanol|et est estonian|eu baq eus basque
+|fa per fas persian farsi|fi fin finnish|fil tgl tagalog filipino|fr fre fra french francais|gl glg galician|he heb hebrew|hi hin hindi|hr hrv croatian
+|hu hun hungarian|is ice isl icelandic|it ita italian italiano|ja jpn japanese|ko kor korean|lt lit lithuanian|lv lav latvian|mk mac mkd macedonian
+|ml mal malayalam|nl dut nld dutch|no nor nob norwegian|pl pol polish|pt por portuguese|ro rum ron romanian|ru rus russian|sk slo slk slovak
+|sl slv slovenian|sq alb sqi albanian|sr srp serbian|sv swe swedish|ta tam tamil|te tel telugu|th tha thai|tr tur turkish|uk ukr ukrainian
+|ur urd urdu|vi vie vietnamese|zh chi zho chinese|pt-br pob|zh-hans chs|zh-hant cht`
+  .replace(/\n/g, '').split('|').forEach(g => { const w = g.split(' '); w.forEach(x => LANGS.set(x, w[0])); });
+
+const langName = (code, lang) => {
+  try { return new Intl.DisplayNames([lang, 'en'], { type: 'language' }).of(code) || code; } catch { return code.toUpperCase(); }
+};
+function trackLabel(t, lang = locale) {
+  const name = t.lang && langName(t.lang, lang), details = listOf(t.flags.map(f => f === 'Forced' ? tr('forced', {}, lang) : f), lang);
+  const label = name && details ? tr('trackLabel', { language: name, details }, lang) : name || details || t.name;
+  return t.twin > 1 ? tr('trackTwin', { track: label, n: t.twin }, lang) : label;
+}
+const baseName = n => n.replace(/\.[^.]+$/, '').normalize('NFC').toLowerCase().trim();
+
+// Reads what is left of a subtitle name after the movie name: ".en", ".pt-BR.forced", "_indonesian". Null = not a match.
+function readSuffix(rest) {
+  rest = rest.replace(/^\.(mp4|m4v|mov|webm)(?=\.|$)/, '');
+  if (!rest) return { lang: null, flags: [] };
+  if (!/^[.\-_ [(]/.test(rest)) return null;
+  let lang = null; const flags = [];
+  rest = rest.replace(/(^|[.\s[(_-])([a-z]{2,3})[-_](hans|hant|419|[a-z]{2})(?=$|[.\s\])])/, (all, pre, a, b) => {
+    if (!LANGS.has(a) || lang || /^(cc|hi)$/.test(b)) return all;
+    lang = LANGS.get(a) + '-' + (b.length === 4 ? b[0].toUpperCase() + b.slice(1) : b.toUpperCase());
+    return pre;
+  });
+  for (const t of rest.split(/[.\-_\s[\]()]+/).filter(Boolean)) {
+    if (!lang && LANGS.has(t)) lang = LANGS.get(t);
+    else if (t === 'sdh' || (t === 'hi' && lang)) flags.push('SDH');
+    else if (t === 'cc') flags.push('CC');
+    else if (t === 'forced') flags.push('Forced');
+    else if (/^(default|full|sub|subs|subtitle|subtitles)$/.test(t) || (lang && /^\d{1,2}$/.test(t))) continue;
+    else return null;
+  }
+  return { lang, flags };
+}
+// For subtitles whose name doesn't start with the movie name: look for a language at the end, or in the whole name.
+function guessLabel(name) {
+  const parts = baseName(name).split('.');
+  for (const n of [2, 1]) if (parts.length > n) { const r = readSuffix('.' + parts.slice(-n).join('.')); if (r?.lang) return r; }
+  // "2_English.srt" and "Indonesian.srt": the whole name is a language, maybe with a number in front.
+  const whole = readSuffix('.' + baseName(name).replace(/^\d{1,3}[\s._-]+/, ''));
+  return whole?.lang ? whole : { lang: null, flags: [] };
+}
+
+/* ================================================================
+   Library
+   ================================================================ */
+const movies = [];          // {id, file, dir, folder, sources, base, rec, tracks}
+const folders = [];         // {id, name, handle, at, collapsed, state: 'open' | 'locked' | 'missing'}
+let looseSubs = [];         // subtitles that match no movie yet: {file, dir, folder}
+let view = 'start';
+const blankAdj = () => ({ delay: 0, scale: 1, offset: 0, method: 'none', enc: 'auto' });
+
+function loadRec(id) {
+  const r = store.get('movie:' + id);
+  return { pos: 0, dur: 0, done: false, track: null, last: null, at: 0, ...(r && typeof r === 'object' ? r : {}), subs: { ...(r?.subs || {}) } };
+}
+const saveRec = m => store.set('movie:' + m.id, m.rec);
+const watched = m => m.rec.done || m.rec.pos >= 1;
+
+// The same movie can sit in two listed folders, so it stays until its last folder is removed.
+function addMovie(item) {
+  const { file, dir, folder } = item, id = `${file.name}|${file.size}`;
+  let m = movies.find(x => x.id === id);
+  if (m) { m.sources.set(folder, item); if (m.folder === folder) { m.file = file; m.dir = dir; } return m; }
+  m = { id, file, dir, folder, sources: new Map([[folder, item]]), base: baseName(file.name), rec: loadRec(id), tracks: [] };
+  movies.push(m);
+  return m;
+}
+function addTrack(m, file, info, folder = '') {
+  const key = `${file.name}|${file.size}`;
+  let t = m.tracks.find(x => x.key === key);
+  if (t) { t.file = file; t.all = t.cues = null; t.bytes = null; return t; }
+  info = info || guessLabel(file.name);
+  const saved = m.rec.subs[key], adj = blankAdj();
+  if (saved) for (const k in adj) if (typeof saved[k] === typeof adj[k]) adj[k] = saved[k];
+  if (!(adj.scale > 0)) adj.scale = 1;
+  const { lang, flags } = info, kind = lang || flags.length ? `${lang}/${flags}` : file.name;
+  t = { key, file, folder, name: file.name, lang, flags, forced: flags.includes('Forced'), kind, twin: m.tracks.filter(x => x.kind === kind).length + 1, adj, cues: null, undo: [], points: {},
+    get label() { return trackLabel(this); } };
+  t.order = trackLabel(t, 'en');   // a fixed order, so the interface language never decides which track comes first
+  m.tracks.push(t);
+  sortTracks(m);
+  return t;
+}
+const sortTracks = m => m.tracks.sort((a, b) => a.order.localeCompare(b.order));
+const shownTracks = m => [...m.tracks].sort((a, b) => a.label.localeCompare(b.label));
+function saveAdj(m, t) { m.rec.subs[t.key] = { ...t.adj }; saveRec(m); }
+
+const sharedDepth = (a, b) => { const x = a.split('/'), y = b.split('/'); let n = 0; while (n < x.length && x[n] === y[n]) n++; return a === b ? 1e3 : n; };
+
+// Longest movie name wins ("Movie 2.srt" goes to "Movie 2"), then the closest folder.
+function matchByName(sub) {
+  const base = baseName(sub.file.name);
+  let best = [], score = [-1, -1];
+  for (const m of movies) {
+    if (!base.startsWith(m.base)) continue;
+    const info = readSuffix(base.slice(m.base.length));
+    if (!info) continue;
+    const s = [m.base.length, Math.max(...[...m.sources.values()].map(x => sharedDepth(x.dir, sub.dir)))];
+    const cmp = s[0] - score[0] || s[1] - score[1];
+    if (cmp > 0) { best = [{ m, info }]; score = s; } else if (cmp === 0) best.push({ m, info });
+  }
+  return best;
+}
+function pairSubs(subs, items, folder) {
+  const left = [];
+  for (const s of subs) {
+    const hits = matchByName(s);
+    hits.forEach(({ m, info }) => addTrack(m, s.file, info, s.folder));
+    // A subtitle that was paired by hand before finds its movie again.
+    const key = `${s.file.name}|${s.file.size}`;
+    const known = hits.length ? [] : movies.filter(m => m.rec.subs[key]);
+    known.forEach(m => addTrack(m, s.file, null, s.folder));
+    if (!hits.length && !known.length) left.push(s);
+  }
+  // Where there is only one movie, every subtitle there belongs to it, whatever its name.
+  // An unplayable video counts too, unless it is the same movie in another format.
+  const videos = items.filter(x => VIDEO_EXT.test(x.file.name) || OTHER_VIDEO.test(x.file.name));
+  const onlyMovie = list => {
+    const ids = new Set(list.filter(x => VIDEO_EXT.test(x.file.name)).map(x => `${x.file.name}|${x.file.size}`));
+    const m = ids.size === 1 && movies.find(x => ids.has(x.id));
+    return m && list.every(x => baseName(x.file.name) === m.base) ? m : null;
+  };
+  const give = (m, s) => { addTrack(m, s.file, null, folder); left.splice(left.indexOf(s), 1); };
+  const own = subs.filter(s => s.folder === folder), waiting = left.filter(s => s.folder === folder);
+  if (!folder) {
+    // Files opened together. Subtitles that were opened earlier join only the very first movie.
+    const m = onlyMovie(videos);
+    if (m) waiting.filter(s => movies.length === 1 || items.some(x => x.file === s.file)).forEach(s => give(m, s));
+    return left;
+  }
+  for (const s of waiting) {
+    // Go up from the subtitle until a folder with videos turns up. More than one movie there: no guessing.
+    for (let dir = s.dir; ; dir = dir.slice(0, dir.lastIndexOf('/'))) {
+      const here = videos.filter(x => x.dir === dir || x.dir.startsWith(dir + '/'));
+      const beside = here.filter(x => x.dir === s.dir), pair = own.filter(x => x.dir === s.dir).length === 1;
+      const m = onlyMovie(here) || (pair && onlyMovie(beside));   // one movie and one subtitle side by side also belong together
+      if (m) give(m, s);
+      if (here.length || dir === folder) break;
+    }
+  }
+  return left;
+}
+
+// Puts files into the library. folder = '' for files that were opened on their own.
+function ingest(items, folder) {
+  items = items.filter(x => !x.file.name.startsWith('.')).map(x => ({ file: x.file, dir: x.dir ? `${folder}/${x.dir}` : folder, folder }));
+  const added = [...new Set(items.filter(x => VIDEO_EXT.test(x.file.name)).map(addMovie))];
+  if (folder) looseSubs = looseSubs.filter(s => s.folder !== folder);
+  looseSubs = pairSubs([...looseSubs, ...items.filter(x => SUB_EXT.test(x.file.name))], items, folder);
+  movies.sort((a, b) => a.base.localeCompare(b.base, undefined, { numeric: true, sensitivity: 'base' }));
+  return added;
+}
+// A single new movie starts right away; anything else goes to the list.
+async function afterAdding(added) {
+  if (!(added.length === 1 && !watched(added[0]) && ((view === 'start' && movies.length === 1) || view === 'player'))) return showList();
+  await play(added[0], 0);
+  const left = looseSubs.filter(s => s.folder === added[0].folder);
+  if (left.length) toast(byCount('unmatched', left));
+}
+function nothingFound(items, where) {
+  const other = items.find(x => OTHER_VIDEO.test(x.file.name));
+  toast(other ? say('cantPlay', { type: other.file.name.split('.').pop().toUpperCase() })
+    : where ? say('noMoviesIn', { name: where }) : say('noMovies'), true);
+}
+
+async function openFiles(files) {
+  const items = files.map(file => ({ file, dir: '' })), subs = files.filter(f => SUB_EXT.test(f.name));
+  if (files.some(f => VIDEO_EXT.test(f.name))) return afterAdding(ingest(items, ''));
+  if (!subs.length) return nothingFound(items);
+  if (view === 'player') return addSubsTo(current, subs);
+  const had = movies.length;
+  ingest(items, '');
+  const left = looseSubs.filter(s => subs.includes(s.file));
+  if (!had) return toast(say('subsReady', { n: looseSubs.length }));
+  showList();
+  if (left.length) toast(byCount('noMovie', left), true);
+  else toast(say('subsAdded', { n: subs.length }));
+}
+
+/* ---- Folders ----
+   The list is remembered in IndexedDB, the only place a browser can keep a link to a folder.
+   Only that link is stored. Removing a folder deletes the link and never touches the disk. */
+const folderDB = {
+  open() {
+    return this.db ??= new Promise((ok, no) => {
+      const q = indexedDB.open('takarir', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('folders', { keyPath: 'id' });
+      q.onsuccess = () => ok(q.result);
+      q.onerror = () => no(q.error);
+    });
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((ok, no) => {
+      const t = db.transaction('folders', mode), q = fn(t.objectStore('folders'));
+      t.oncomplete = () => ok(q.result);
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  }
+};
+async function saveFolder(f) {
+  try {
+    if (!f.handle) throw 0;
+    await folderDB.run('readwrite', st => st.put({ id: f.id, name: f.name, handle: f.handle, at: f.at, collapsed: f.collapsed }));
+    f.kept = true;
+  } catch { f.kept = false; }
+  store.set('folders', folders.some(x => x.kept));
+}
+async function findFolder({ name, handle, items }) {
+  // Without a handle only the name is known, so one shared movie tells the same folder from a namesake.
+  const ids = new Set(items.map(i => `${i.file.name}|${i.file.size}`));
+  for (const f of folders) {
+    if (handle && f.handle) { try { if (await f.handle.isSameEntry(handle)) return f; } catch { /* not comparable */ } }
+    else if (!handle && !f.handle && f.name === name && movies.some(m => m.sources.has(f.id) && ids.has(m.id))) return f;
+  }
+  return null;
+}
+function fillFolder(f, items) {
+  const added = ingest(items, f.id);
+  for (const m of [...movies]) if (m.sources.has(f.id) && !added.includes(m)) dropSource(m, f.id);   // gone since the last read
+  f.state = 'open';
+  return added;
+}
+async function addFolders(list) {
+  const added = [];
+  let empty = null;
+  for (const x of list) {
+    let f = await findFolder(x);
+    if (!f && !x.items.some(i => VIDEO_EXT.test(i.file.name))) { empty = x; continue; }
+    if (!f) { f = { id: Date.now().toString(36) + Math.random().toString(36).slice(2), at: Date.now() + folders.length, collapsed: false }; folders.push(f); }
+    f.name = x.name; f.handle = x.handle || null;
+    added.push(...fillFolder(f, x.items));
+    await saveFolder(f);
+  }
+  if (added.length) await afterAdding(added); else if (view === 'list') showList();
+  if (empty) nothingFound(empty.items, empty.name);
+}
+function dropSource(m, id) {
+  m.sources.delete(id);
+  const next = m.sources.values().next().value;
+  if (!next) movies.splice(movies.indexOf(m), 1);
+  else if (m.folder === id) Object.assign(m, next);
+}
+function removeFolder(f) {
+  const at = folders.indexOf(f), mine = movies.filter(m => m.sources.has(f.id)), sources = mine.map(m => [m, m.sources.get(f.id)]);
+  const tracks = f.id ? movies.flatMap(m => m.tracks.filter(t => t.folder === f.id).map(t => [m, t])) : [];   // '' also marks subtitles added by hand
+  const loose = looseSubs.filter(s => s.folder === f.id);
+  if (at >= 0) folders.splice(at, 1);
+  mine.forEach(m => dropSource(m, f.id));
+  tracks.forEach(([m, t]) => { m.tracks = m.tracks.filter(x => x !== t); });
+  looseSubs = looseSubs.filter(s => s.folder !== f.id);
+  if (f.id) folderDB.run('readwrite', st => st.delete(f.id)).catch(() => {});
+  store.set('folders', folders.some(x => x.kept));
+  showList();
+  if (view === 'list') $('#list-title').focus();
+  toast(say('folderRemoved', { name: () => f.name }), false, { label: say('undo'), run() {
+    if (at >= 0) { folders.splice(at, 0, f); saveFolder(f); }
+    for (const [m, src] of sources) {
+      const live = movies.find(x => x.id === m.id);
+      (live || m).sources.set(f.id, src);
+      if (!live) { Object.assign(m, src); movies.push(m); }
+    }
+    for (const [m, t] of tracks) if (!m.tracks.some(x => x.key === t.key)) { m.tracks.push(t); sortTracks(m); }
+    looseSubs.push(...loose);
+    movies.sort((a, b) => a.base.localeCompare(b.base, undefined, { numeric: true, sensitivity: 'base' }));
+    showList();
+  } });
+}
+// After the page was closed, the browser wants one click before a folder can be read again.
+async function unlockFolder(f, ask) {
+  try {
+    let ok = await f.handle.queryPermission({ mode: 'read' });
+    if (ok !== 'granted' && ask) ok = await f.handle.requestPermission({ mode: 'read' });
+    if (ok !== 'granted') return false;
+    fillFolder(f, await readHandle(f.handle, '', 0, []));
+    return true;
+  } catch (e) {
+    if (e.name === 'NotFoundError') f.state = 'missing';
+    return false;
+  }
+}
+async function openLocked(list) {
+  for (const f of list) if (f.state !== 'open' && !(await unlockFolder(f, true))) break;
+  for (const f of folders) if (f.state === 'locked') await unlockFolder(f, false);   // one answer can cover several folders
+  if (view !== 'list') return;
+  showList();
+  const shut = list.filter(f => f.state === 'locked');
+  if (shut.length) toast(shut.length === 1 ? say('accessDeniedOne', { name: shut[0].name }) : say('accessDeniedMany', { n: shut.length }), true);
+}
+async function restoreFolders() {
+  let saved = [];
+  try { saved = await folderDB.run('readonly', st => st.getAll()); } catch { /* no storage: nothing to restore */ }
+  for (const x of saved.sort((a, b) => a.at - b.at)) {
+    if (folders.some(f => f.id === x.id)) continue;
+    const f = { ...x, kept: true, state: 'locked' };
+    folders.push(f);
+    await unlockFolder(f, false);
+  }
+  store.set('folders', folders.some(x => x.kept));
+  if (view === 'start') showList();
+}
+
+// One subtitle is named; more than one are counted.
+const byCount = (key, subs) => subs.length === 1 ? say(key + 'One', { name: subs[0].file.name }) : say(key + 'Many', { n: subs.length });
+
+// Adds subtitle files to one movie by hand. The last one becomes active right away.
+async function addSubsTo(m, files) {
+  const srt = files.filter(f => SUB_EXT.test(f.name));
+  if (!srt.length) return toast(say('onlySrt'), true);
+  let last = null;
+  for (const f of srt) {
+    const t = addTrack(m, f);
+    try { await loadTrack(t); last = t; }
+    catch (e) { m.tracks.splice(m.tracks.indexOf(t), 1); toast(e.say || e.message, true); }
+  }
+  looseSubs = looseSubs.filter(s => !srt.some(f => f.name === s.file.name && f.size === s.file.size));
+  if (!last) { if (view === 'list') showList(); return; }
+  rememberLang(last);
+  if (view === 'player' && m === current) { await selectTrack(last.key); toast(say('trackAdded', { track: () => last.label })); }
+  else {
+    m.rec.track = m.rec.last = last.key;
+    saveAdj(m, last);
+    showList();
+    toast(say('fileAddedTo', { name: last.name, movie: short(m.file.name, 48) }));
+  }
+}
+
+// Only a choice you make yourself counts. Off, and tracks without a known language, leave it alone.
+function rememberLang(t) { if (t?.lang) { prefs.lang = t.lang; savePrefs(); } }
+
+async function loadTrack(t) {
+  if (t.cues) return t;
+  if (!t.bytes) {
+    if (t.file.size > 2e7) throw trouble('subTooLarge', { name: t.name });
+    try { t.bytes = new Uint8Array(await t.file.arrayBuffer()); }
+    catch { throw trouble('subUnreadable', { name: t.name }); }
+  }
+  const { text, used } = decode(t.bytes, t.adj.enc);
+  t.used = used;
+  const cues = parseSRT(text);
+  if (!cues.length) throw trouble('subEmpty', { name: t.name });
+  t.all = cues;                 // the file as it is
+  t.cues = visibleCues(cues);   // what is shown
+  return t;
+}
+
+function preferredTrack(m) {
+  if (m.rec.track === 'off') return null;
+  const saved = m.tracks.find(t => t.key === m.rec.track);
+  if (saved) return saved;
+  const full = m.tracks.filter(t => !t.forced);
+  const main = l => l.split('-')[0];
+  for (const l of [prefs.lang, ...(navigator.languages || [])].filter(Boolean)) {
+    const hit = full.find(t => t.lang === l) || full.find(t => t.lang && main(t.lang) === main(l));
+    if (hit) return hit;
+  }
+  return full[0] || m.tracks[0] || null;
+}
+
+/* ================================================================
+   Reading dropped files and folders
+   ================================================================ */
+const WANTED = n => !n.startsWith('.') && (VIDEO_EXT.test(n) || SUB_EXT.test(n) || OTHER_VIDEO.test(n));
+
+// File -> its handle, the only thing that can lead the system's file window back to the file's folder.
+const handleOf = new WeakMap();
+async function readFile(handle) { const file = await handle.getFile(); handleOf.set(file, handle); return file; }
+const inside = (path, name) => path ? `${path}/${name}` : name;
+async function readHandle(dirHandle, path, depth, out) {
+  for await (const [name, child] of dirHandle.entries()) {
+    if (name.startsWith('.')) continue;
+    if (child.kind === 'directory') { if (depth < 5) await readHandle(child, inside(path, name), depth + 1, out); }
+    else if (WANTED(name)) try { out.push({ file: await readFile(child), dir: path }); } catch { /* unreadable entry */ }
+  }
+  return out;
+}
+async function readEntry(dirEntry, path, depth, out) {
+  const reader = dirEntry.createReader();
+  for (;;) {
+    const batch = await new Promise((ok, no) => reader.readEntries(ok, no));
+    if (!batch.length) return out;
+    for (const e of batch) {
+      if (e.name.startsWith('.')) continue;
+      if (e.isDirectory) { if (depth < 5) await readEntry(e, inside(path, e.name), depth + 1, out); }
+      else if (WANTED(e.name)) out.push({ file: await new Promise((ok, no) => e.file(ok, no)), dir: path });
+    }
+  }
+}
+// The DataTransfer empties as soon as the event ends, so everything is grabbed synchronously first.
+async function readDrop(dt) {
+  const files = [], jobs = [], links = [];
+  for (const item of dt.items) {
+    if (item.kind !== 'file') continue;
+    const entry = item.webkitGetAsEntry?.();
+    const handle = item.getAsFileSystemHandle?.().catch(() => null);
+    if (!entry?.isDirectory) {
+      const f = item.getAsFile();
+      if (f) { files.push(f); links.push(async () => { const hd = await handle; if (hd) handleOf.set(f, hd); }); }
+      continue;
+    }
+    jobs.push(async () => {
+      const hd = await handle;
+      if (hd) try { return { name: hd.name, handle: hd, items: await readHandle(hd, '', 0, []) }; } catch { /* fall through to the older API */ }
+      return { name: entry.name, items: await readEntry(entry, '', 0, []) };
+    });
+  }
+  await Promise.all(links.map(l => l()));
+  return { files, folders: await Promise.all(jobs.map(j => j())) };
+}
+
+const inFiles = $('#in-files'), inFolder = $('#in-folder'), inSubs = $('#in-subs');
+let subsTarget = null;
+async function chooseFolder() {
+  if (window.showDirectoryPicker) {
+    let hd;
+    try { hd = await window.showDirectoryPicker({ id: 'movies', mode: 'read' }); }
+    catch (e) { if (e.name === 'AbortError') return; }
+    if (hd) {
+      let items;
+      try { items = await readHandle(hd, '', 0, []); }
+      catch { return toast(say('folderUnreadable'), true); }
+      return addFolders([{ name: hd.name, handle: hd, items }]);
+    }
+  }
+  inFolder.click();
+}
+const canPickFiles = !!window.showOpenFilePicker && !matchMedia('(pointer:coarse)').matches;
+async function chooseFiles() {
+  if (!canPickFiles) return inFiles.click();
+  let picked;
+  try { picked = await window.showOpenFilePicker({ id: 'files', multiple: true, types: [{ description: tr('fileTypes'), accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.webm'], 'text/plain': ['.srt'] } }] }); }
+  catch (e) { if (e.name !== 'AbortError') inFiles.click(); return; }
+  openPicked(picked);
+}
+async function openPicked(picked, m) {
+  let files;
+  try { files = await Promise.all(picked.map(readFile)); }
+  catch { return toast(say('fileUnreadable'), true); }
+  if (m && files.every(f => SUB_EXT.test(f.name))) return addSubsTo(m, files);
+  const known = files.length === 1 && movies.find(x => x.id === `${files[0].name}|${files[0].size}`);
+  if (known) return play(known, known.rec.done ? 0 : known.rec.pos);
+  openFiles(files);
+}
+// A page can't open Finder or File Explorer itself. It can open the system's own file window right in the folder:
+// a file's handle leads to the folder it sits in. Anything picked there is played, or added as a subtitle.
+async function openFolderAt(handle, m) {
+  let picked;
+  try { picked = await window.showOpenFilePicker({ startIn: handle, multiple: true }); }
+  catch (e) {
+    if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') toast(say('folderUnopenable'), true);
+    return;
+  }
+  openPicked(picked, m);
+}
+function chooseSubs(m) { subsTarget = m; inSubs.click(); }
+const takeInput = input => { const f = [...input.files]; input.value = ''; return f; };
+on(inFiles, 'change', () => { const f = takeInput(inFiles); if (f.length) openFiles(f); });
+on(inFolder, 'change', () => {
+  const files = takeInput(inFolder);
+  if (files.length) addFolders([{ name: files[0].webkitRelativePath.split('/')[0], items: files.map(file => ({ file, dir: file.webkitRelativePath.split('/').slice(1, -1).join('/') })) }]);
+});
+on(inSubs, 'change', () => { const f = takeInput(inSubs); if (f.length && subsTarget) addSubsTo(subsTarget, f); });
+if (matchMedia('(pointer:coarse)').matches) [inFiles, inSubs].forEach(i => i.removeAttribute('accept')); // phones grey out .srt otherwise
+
+on(document, 'click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'folder') chooseFolder();
+  if (act === 'files') chooseFiles();
+  if (act === 'subs') chooseSubs(current);
+});
+
+let dragTimer = 0;
+const endDrag = () => {
+  document.body.classList.remove('dragging');
+  $('#drop-hint').hidden = true;
+  $$('.movie.over').forEach(x => x.classList.remove('over'));
+};
+on(window, 'dragenter dragover', e => {
+  if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  document.body.classList.add('dragging');
+  $('#drop-hint').hidden = false;
+  const row = e.target.closest?.('.movie');
+  $$('.movie.over').forEach(x => x !== row && x.classList.remove('over'));
+  row?.classList.add('over');
+  clearTimeout(dragTimer);
+  dragTimer = setTimeout(endDrag, 250);
+});
+on(window, 'drop', async e => {
+  if (!e.dataTransfer?.items) return;
+  e.preventDefault();
+  clearTimeout(dragTimer);
+  const row = e.target.closest?.('.movie');
+  const reading = readDrop(e.dataTransfer);
+  endDrag();
+  let got;
+  try { got = await reading; }
+  catch { return toast(say('dropUnreadable'), true); }
+  const onRow = row && movies.find(m => m.id === row.dataset.id);
+  if (onRow && !got.folders.length && got.files.length && got.files.every(f => SUB_EXT.test(f.name))) return addSubsTo(onRow, got.files);
+  // A movie dropped together with its "Subs" folder.
+  if (got.files.some(f => VIDEO_EXT.test(f.name))) got.folders = got.folders.filter(d => {
+    if (d.items.some(x => VIDEO_EXT.test(x.file.name)) || !d.items.some(x => SUB_EXT.test(x.file.name))) return true;
+    got.files.push(...d.items.filter(x => SUB_EXT.test(x.file.name)).map(x => x.file));
+  });
+  if (got.folders.length) {
+    if (got.files.length) ingest(got.files.map(file => ({ file, dir: '' })), '');
+    return addFolders(got.folders);
+  }
+  if (got.files.length) openFiles(got.files);
+});
+
+/* ================================================================
+   Views
+   ================================================================ */
+const toastEl = $('#toast');
+let toastTimer = 0, paintToast = () => {};
+function toast(msg, isError, action) {
+  (view === 'player' ? $('#stage') : document.body).append(toastEl);
+  toastEl.setAttribute('role', isError ? 'alert' : 'status');
+  toastEl.classList.toggle('error', !!isError);
+  (paintToast = () => toastEl.replaceChildren(typeof msg === 'function' ? msg() : msg,
+    ...(action ? [h('button', { onclick: () => { toastEl.classList.remove('on'); action.run(); } }, action.label())] : [])))();
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), isError || action ? 7000 : 3500);
+}
+function show(name) {
+  view = name;
+  $('#start').hidden = name !== 'start';
+  $('#list').hidden = name !== 'list';
+  $('#player').hidden = name !== 'player';
+  toastEl.classList.remove('on');
+}
+function showList() {
+  if (current) closePlayer();
+  if (!movies.length && !folders.length) return show('start');
+  show('list');
+  document.title = 'Takarir';
+  const latest = paintList();
+  if (latest) drawThumb(latest);
+}
+function paintList() {
+  const paired = movies.filter(m => m.tracks.length).length, locked = folders.filter(f => f.state === 'locked');
+  $('#list-title').textContent = movies.length ? tr('moviesFound', { n: movies.length }) : tr('yourFolders');
+  $('#list-sub').textContent = movies.length ? (paired ? tr('paired', { n: paired }) : tr('pairedNone'))
+    : locked.length ? tr('foldersLocked') : tr('foldersEmpty');
+  $('#open-all').hidden = locked.length < 2;
+
+  // The movie you watched last is shown large, and its folder comes first.
+  const latest = movies.filter(m => watched(m) && !m.rec.done).sort((a, b) => b.rec.at - a.rec.at)[0];
+  const groups = folders.map(f => ({ f, list: movies.filter(m => m.folder === f.id) }));
+  const single = movies.filter(m => !m.folder);
+  if (single.length) groups.push({ f: folders.length ? { id: '', get name() { return tr('singleFiles'); }, state: 'open' } : null, list: single });
+  if (latest) groups.sort((a, b) => b.list.includes(latest) - a.list.includes(latest));
+  $('#folders').replaceChildren(...groups.map(g => folderGroup(g.f, g.list, latest)));
+  return latest;
+}
+$('#open-all').onclick = () => openLocked(folders.filter(f => f.state === 'locked'));
+
+function folderGroup(f, list, latest) {
+  const id = f?.id || '', loose = looseSubs.filter(s => s.folder === id).map(s => s.file.name);
+  const remove = () => h('button', { class: 'remove', title: tr('removeHint'), 'aria-label': tr('removeNamed', { name: f.name }), onclick: () => removeFolder(f) }, tr('remove'));
+  const missing = f?.state === 'missing';
+  if (f && f.state !== 'open') return h('section', { class: 'folder locked', 'data-folder': id },
+    h('div', { class: 'folder-head' },
+      h('div', { class: 'folder-name' }, h('h2', {}, f.name), h('span', {}, missing ? tr('folderMissing') : tr('folderWaiting'))),
+      h('button', { class: 'btn', 'aria-label': tr(missing ? 'tryAgainNamed' : 'allowNamed', { name: f.name }), onclick: () => { f.state = 'locked'; openLocked([f]); } }, tr(missing ? 'tryAgain' : 'allow')),
+      remove()));
+
+  const shut = !!f?.collapsed, shared = movies.filter(m => m.folder !== id && m.sources.has(id));
+  const where = listOf([...new Set(shared.map(m => tr('quoted', { name: folders.find(x => x.id === m.folder)?.name || tr('singleFiles') })))]);
+  const body = h('div', { id: `group-${id || 'single'}`, hidden: shut },
+    h('ul', {}, ...[...list].sort((a, b) => (b === latest) - (a === latest)).map(m => m === latest ? movieCard(m) : movieRow(m))),
+    shared.length > 0 && h('p', { class: 'note' }, tr('alreadyListed', { n: shared.length, places: where })),
+    !list.length && !shared.length && h('p', { class: 'note' }, tr('folderNoMovies')),
+    loose.length > 0 && h('p', { class: 'note' }, tr('notMatched', { names: listOf(loose) })));
+  if (!f) return h('section', { class: 'folder' }, body);
+  const toggle = h('button', { class: 'folder-name', 'aria-expanded': String(!shut), 'aria-controls': body.id, onclick: () => {
+    body.hidden = f.collapsed = !body.hidden;
+    toggle.setAttribute('aria-expanded', String(!body.hidden));
+    if (f.kept) saveFolder(f);
+  } }, icon('chev'), h('h2', {}, f.name), (list.length > 0 || !shared.length) && h('span', {}, tr('movies', { n: list.length })));
+  return h('section', { class: 'folder', 'data-folder': id },
+    h('div', { class: 'folder-head' }, toggle, id && !f.kept && h('span', {}, tr('untilClosed')),
+      canPickFiles && f.handle && h('button', { class: 'quiet', 'aria-label': tr('openFolderNamed', { name: f.name }), onclick: () => openFolderAt(f.handle) }, tr('openFolder')), remove()), body);
+}
+
+const about = m => h('span', { class: 'sr' }, tr('ofMovie', { name: m.file.name }));
+const addButton = (m, cls, text) => h('button', { class: cls, onclick: () => chooseSubs(m), 'aria-label': tr('addSubsTo', { name: m.file.name }) }, text);
+function movieInfo(m) {
+  const { rec } = m, key = preferredTrack(m)?.key || rec.last;
+  const adj = watched(m) && (m.tracks.find(t => t.key === key)?.adj || rec.subs[key]);
+  return h('div', {}, h('h3', {}, m.file.name),
+    m.tracks.length ? h('p', {}, tr('subsList', { names: listOf(shownTracks(m).map(t => t.label)) }), addButton(m, 'link', tr('addMore')))
+      : h('p', {}, tr('noSubsFound')),
+    adj && h('p', {}, tr(adj.scale !== 1 ? 'savedDelayDrift' : 'savedDelay', { delay: fmtDelay(adj.delay) })),
+    rec.done && h('p', {}, tr('finished')));
+}
+function movieButtons(m, size) {
+  const seen = watched(m), resume = seen && !m.rec.done, handle = canPickFiles && handleOf.get(m.file);
+  const open = { title: tr('openFolder'), 'aria-label': tr('openFolderOf', { name: m.file.name }), onclick: () => openFolderAt(handle, m) };
+  return h('div', { class: 'acts' },
+    handle && !size && h('button', { class: 'btn square', ...open }, icon('folder')),
+    resume && h('button', { class: `btn num ${size && 'primary ' + size}`, onclick: () => play(m, m.rec.pos) }, tr('resumeFrom', { time: fmt(m.rec.pos) }), about(m)),
+    size && h('button', { class: `btn ${size}`, onclick: () => play(m, 0) }, tr('startOver'), about(m)),
+    !m.tracks.length && addButton(m, `btn ${size}`, tr('addSubs')),
+    handle && size && h('button', { class: `btn ${size}`, ...open }, tr('openFolder')),
+    !size && h('button', { class: 'btn', onclick: () => play(m, 0) }, tr(seen ? 'startOver' : 'play'), about(m)));
+}
+const movieRow = m => h('li', { class: 'movie', 'data-id': m.id }, movieInfo(m), movieButtons(m, ''));
+const movieCard = m => h('li', { class: 'movie card', 'data-id': m.id },
+  h('canvas', { class: 'thumb', width: 760, height: 428, role: 'img', 'aria-label': tr('sceneAt', { time: fmt(m.rec.pos) }) }),
+  h('div', { class: 'about' }, movieInfo(m), movieButtons(m, 'big')));
+
+// Shows the scene where the last movie was left, read from the file itself.
+let thumbRun = 0;
+async function drawThumb(m) {
+  const run = ++thumbRun, canvas = $('.thumb'), v = document.createElement('video'), src = URL.createObjectURL(m.file);
+  v.muted = true; v.preload = 'auto';
+  try {
+    await new Promise((ok, no) => {
+      on(v, 'error', no); setTimeout(no, 8000);
+      on(v, 'loadedmetadata', () => { v.currentTime = m.rec.pos; });
+      on(v, 'seeked', ok);
+      v.src = src;
+    });
+    if (run === thumbRun && v.videoWidth) {
+      const k = Math.max(canvas.width / v.videoWidth, canvas.height / v.videoHeight), w = v.videoWidth * k, ht = v.videoHeight * k;
+      canvas.getContext('2d').drawImage(v, (canvas.width - w) / 2, (canvas.height - ht) / 2, w, ht);
+    }
+  } catch { /* no picture: the frame stays black */ }
+  v.removeAttribute('src'); v.load();
+  URL.revokeObjectURL(src);
+}
+
+/* ================================================================
+   Player
+   ================================================================ */
+const player = $('#player'), stage = $('#stage'), video = $('#video'), subsEl = $('#subs'), controls = $('#controls');
+const seek = $('#seek'), volume = $('#volume'), settings = $('#settings');
+let current = null, track = null, url = null, seekGoal = null, lastSave = 0, failed = false, session = 0;
+
+const now = () => video.currentTime;
+const duration = () => Number.isFinite(video.duration) ? video.duration : 0;
+
+async function play(m, at) {
+  if (current) closePlayer();
+  clearSearch();
+  const mine = ++session;
+  thumbRun++;
+  current = m; failed = false; track = null;
+  show('player');
+  document.title = `${m.file.name} – Takarir`;
+  $('#movie-title').textContent = m.file.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim();
+  $('#movie-title').title = m.file.name;
+  $('#fail').hidden = true;
+  player.classList.remove('failed');
+  $('#big-play').hidden = true;
+  m.rec.at = Date.now();
+  subsEl.replaceChildren(); shownKey = '';
+  seek.max = 0; paintTime(0);
+
+  url = URL.createObjectURL(m.file);
+  video.src = url;
+  applyVolume(); applyRate(); applyBoost(); wakeAudio();
+  seekGoal = at > 0 ? at : null;
+  if (at > 0) video.currentTime = at;
+  wake();
+  video.play().catch(e => { if (mine === session && e.name === 'NotAllowedError') $('#big-play').hidden = false; });
+  checkAudio(m, mine);
+
+  const t = preferredTrack(m);
+  await selectTrack(t ? t.key : 'off', true);
+}
+function closePlayer() {
+  savePosition();
+  session++;
+  cancelPick();
+  closeMenus();
+  current = null; track = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  if (url) { URL.revokeObjectURL(url); url = null; }
+  audio?.ctx.suspend().catch(() => {});
+  if (fsElement()) exitFs();
+}
+function savePosition() {
+  if (!current || failed || !duration()) return;
+  const r = current.rec, t = seekGoal ?? now();
+  if (video.ended || duration() - t < 1) { r.done = true; r.pos = 0; }
+  else if (t >= 1) { r.done = false; r.pos = Math.round(t * 10) / 10; }
+  else if (!r.done) r.pos = 0;
+  r.dur = duration();
+  r.at = Date.now();
+  saveRec(current);
+  lastSave = performance.now();
+}
+on(window, 'pagehide', savePosition);
+on(document, 'visibilitychange', () => { if (document.hidden) savePosition(); });
+
+function togglePlay() {
+  if (failed) return;
+  if (video.paused) video.play().catch(() => {}); else video.pause();
+}
+function seekTo(t) {
+  if (failed || !duration()) return;
+  t = clamp(t, 0, duration());
+  seekGoal = t;
+  if (!video.seeking) video.currentTime = t;
+  paintTime(t);
+}
+const seekBy = d => seekTo((seekGoal ?? now()) + d);
+on(video, 'seeked', () => {
+  if (seekGoal !== null && Math.abs(now() - seekGoal) > 0.05 && now() < duration() - 0.05) { video.currentTime = seekGoal; return; }
+  seekGoal = null;
+  paintTime(now()); tick();
+  if (performance.now() - lastSave > 1000) savePosition();
+});
+on(video, 'loadedmetadata', () => {
+  seek.max = duration();
+  $('#t-dur').textContent = fmt(duration());
+  if (!video.videoWidth) return fail();
+  layout(); paintTime(now()); refreshTimes();
+});
+on(video, 'resize', () => layout());
+on(video, 'timeupdate', () => {
+  if (seekGoal === null) paintTime(now());
+  tick();
+  if (!video.paused && performance.now() - lastSave > 4000) savePosition();
+});
+function paintPlay() {
+  const p = video.paused, b = $('#btn-play');
+  setIcon(b, p ? 'play' : 'pause');
+  b.setAttribute('aria-label', tr(p ? 'play' : 'pause'));
+  b.title = tr(p ? 'playKey' : 'pauseKey');
+}
+on(video, 'play pause', () => {
+  paintPlay();
+  if (!video.paused) { $('#big-play').hidden = true; loop(); }
+  else savePosition();
+  wake(); tick();
+});
+on(video, 'ended', () => { savePosition(); wake(); });
+on(video, 'error', () => { if (current && video.getAttribute('src')) fail(); });
+
+let looping = false;
+function loop() {
+  if (looping) return;
+  looping = true;
+  (function step() {
+    if (!current || video.paused) { looping = false; return; }
+    tick();
+    requestAnimationFrame(step);
+  })();
+}
+
+function paintTime(t) {
+  const d = duration();
+  if (!seeking) { seek.value = t; }
+  seek.style.setProperty('--p', d ? `${t / d * 100}%` : '0%');
+  seek.setAttribute('aria-valuetext', tr('seekValue', { time: fmt(t), total: fmt(d) }));
+  $('#t-now').textContent = fmt(t);
+  $('#t-dur').textContent = fmt(d);
+}
+let seeking = false;
+on(seek, 'pointerdown', () => { seeking = true; });
+on(seek, 'input', () => seekTo(+seek.value));
+on(seek, 'change', () => { seeking = false; });
+on(window, 'pointerup pointercancel', () => { seeking = false; });
+on(seek, 'pointermove', e => {
+  const r = seek.getBoundingClientRect(), f = clamp((e.clientX - r.left - 7) / (r.width - 14), 0, 1), tip = $('#seek-tip');
+  if (!duration()) return;
+  tip.hidden = false;
+  tip.textContent = fmt(f * duration());
+  tip.style.left = `${clamp(e.clientX - r.left, 24, r.width - 24)}px`;
+});
+on(seek, 'pointerleave', () => { $('#seek-tip').hidden = true; });
+
+/* ---- Dialogue boost ----
+   movie ─┬─ dry ───────────────────────────────┬─ volume ─ speakers
+          └─ voice EQ ─ compressor ─ limiter ─ wet ┘
+   Off means dry only, which passes the sound through unchanged. */
+// The compressors add gain of their own. The trim keeps loud scenes below their original level.
+const BOOSTS = {
+  low:  { rumble: -2, voice: 3, threshold: -28, ratio: 3, trim: 0.5 },
+  high: { rumble: -4, voice: 5, threshold: -36, ratio: 5, trim: 0.62 }
+};
+function boostChain(ctx) {
+  const rumble = ctx.createBiquadFilter(), voice = ctx.createBiquadFilter(), comp = ctx.createDynamicsCompressor(), limit = ctx.createDynamicsCompressor(), trim = ctx.createGain();
+  rumble.type = 'lowshelf'; rumble.frequency.value = 160;
+  voice.type = 'peaking'; voice.frequency.value = 2400; voice.Q.value = 0.7;
+  comp.knee.value = 10; comp.attack.value = 0.004; comp.release.value = 0.22;
+  limit.threshold.value = -6; limit.knee.value = 0; limit.ratio.value = 20; limit.attack.value = 0.001; limit.release.value = 0.08;
+  rumble.connect(voice); voice.connect(comp); comp.connect(limit); limit.connect(trim);
+  return {
+    input: rumble, output: trim,
+    set({ rumble: r, voice: v, threshold, ratio, trim: g }) { trim.gain.value = g; rumble.gain.value = r; voice.gain.value = v; comp.threshold.value = threshold; comp.ratio.value = ratio; }
+  };
+}
+let audio = null, audioStarting = null;
+// Built once per page, because a video element can be tied to Web Audio only once and never let go again.
+// So everything that can fail happens before the video is connected. Until then the movie keeps its normal sound.
+function startAudio() {
+  return audioStarting ??= (async () => {
+    const ctx = new AudioContext();
+    try {
+      await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 2000))]);
+      if (ctx.state !== 'running') throw new Error('Audio did not start');
+      ctx.destination.channelCount = ctx.destination.maxChannelCount || 2;   // keeps surround sound where the speakers have it
+      const boost = boostChain(ctx), dry = ctx.createGain(), wet = ctx.createGain(), out = ctx.createGain();
+      const glide = (param, to) => { const t = ctx.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + 0.03); };
+      wet.gain.value = 0;
+      out.gain.value = prefs.muted ? 0 : prefs.volume;
+      boost.output.connect(wet); wet.connect(out); dry.connect(out); out.connect(ctx.destination);
+      const source = ctx.createMediaElementSource(video);
+      source.connect(dry); source.connect(boost.input);
+      audio = {
+        ctx,
+        setVolume: v => glide(out.gain, v),
+        setLevel(level) { if (BOOSTS[level]) boost.set(BOOSTS[level]); glide(wet.gain, BOOSTS[level] ? 1 : 0); glide(dry.gain, BOOSTS[level] ? 0 : 1); }
+      };
+    } catch (e) { ctx.close().catch(() => {}); throw e; }
+  })();
+}
+const wakeAudio = () => { if (audio && audio.ctx.state !== 'running') audio.ctx.resume().catch(() => {}); };
+async function applyBoost() {
+  if (!audio) {
+    // Browsers allow Web Audio only after a click or key press. If there was none yet, the next one starts it.
+    if (prefs.boost === 'off' || !current || navigator.userActivation?.hasBeenActive === false) return;
+    try { await startAudio(); }
+    catch {
+      audioStarting = null;
+      if (prefs.boost === 'off') return;
+      prefs.boost = 'off'; savePrefs(); paintBoost();
+      return toast(say('boostUnavailable'), true);
+    }
+    applyVolume();
+  }
+  audio.setLevel(prefs.boost);
+  if (current) wakeAudio();
+}
+const paintBoost = () => $$('input[name=boost]').forEach(i => { i.checked = i.value === prefs.boost; });
+function setBoost(level) { prefs.boost = level; savePrefs(); paintBoost(); applyBoost(); }
+$$('input[name=boost]').forEach(i => on(i, 'change', () => setBoost(i.value)));
+on(document, 'click keydown pointerup', () => { if (!current) return; if (audio) wakeAudio(); else if (prefs.boost !== 'off') applyBoost(); });
+on(video, 'play', wakeAudio);
+
+function applyVolume() {
+  // With the audio path in use, the volume comes after the compressor. Before it, a low volume would keep the boost from working.
+  video.volume = audio ? 1 : prefs.volume; video.muted = prefs.muted;
+  audio?.setVolume(prefs.muted ? 0 : prefs.volume);
+  paintVolume();
+}
+function paintVolume() {
+  const silent = prefs.muted || prefs.volume === 0, b = $('#btn-mute');
+  setIcon(b, silent ? 'mute' : 'vol');
+  volume.value = silent ? 0 : prefs.volume;
+  volume.style.setProperty('--p', `${volume.value * 100}%`);
+  b.setAttribute('aria-label', tr(silent ? 'unmute' : 'mute'));
+  b.title = tr(silent ? 'unmuteKey' : 'muteKey');
+  volume.setAttribute('aria-valuetext', silent ? tr('muted') : percent(prefs.volume * 100));
+}
+function setVolume(v) { prefs.volume = Math.round(clamp(v, 0, 1) * 100) / 100; prefs.muted = false; applyVolume(); savePrefs(); }
+function toggleMute() {
+  prefs.muted = !(prefs.muted || prefs.volume === 0);
+  if (!prefs.muted && prefs.volume === 0) prefs.volume = 0.5;
+  applyVolume(); savePrefs();
+}
+on(volume, 'input', () => setVolume(+volume.value));
+
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+function applyRate() {
+  video.defaultPlaybackRate = video.playbackRate = prefs.rate;
+  paintRate();
+}
+function paintRate() {
+  const b = $('#btn-speed');
+  b.textContent = tr('rate', { n: prefs.rate });
+  b.setAttribute('aria-label', tr('speedNow', { n: prefs.rate }));
+}
+
+/* ---- Files the browser can't decode ---- */
+const CODECS = {
+  avc1: 'H.264', avc3: 'H.264', hvc1: 'H.265 (HEVC)', hev1: 'H.265 (HEVC)', dvh1: 'Dolby Vision (HEVC)', dvhe: 'Dolby Vision (HEVC)',
+  mp4v: 'MPEG-4 Part 2', av01: 'AV1', vp09: 'VP9', vp08: 'VP8', apch: 'ProRes', apcn: 'ProRes', ap4h: 'ProRes',
+  mp4a: 'AAC', 'ac-3': 'Dolby Digital (AC-3)', 'ec-3': 'Dolby Digital Plus (E-AC-3)', 'ac-4': 'Dolby AC-4', mlpa: 'Dolby TrueHD',
+  dtsc: 'DTS', dtse: 'DTS', dtsh: 'DTS-HD', dtsl: 'DTS-HD', alac: 'Apple Lossless', fLaC: 'FLAC', Opus: 'Opus', '.mp3': 'MP3'
+};
+// Reads only the small index of the MP4 (its "moov" box) to learn which codecs are inside.
+async function readCodecs(file) {
+  const cc = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  const found = {};
+  const walk = (v, from, to, trak) => {
+    for (let o = from; o + 8 <= to;) {
+      let size = v.getUint32(o), head = 8; const type = cc(v, o + 4);
+      if (size === 1) { size = Number(v.getBigUint64(o + 8)); head = 16; }
+      if (size === 0) size = to - o;
+      if (size < head) return;
+      const end = Math.min(o + size, to), body = o + head;
+      if (type === 'trak') walk(v, body, end, {});
+      else if (/^(mdia|minf|stbl)$/.test(type)) walk(v, body, end, trak);
+      else if (type === 'hdlr' && trak && !trak.kind) trak.kind = cc(v, body + 8);
+      else if (type === 'stsd' && trak && body + 16 <= end) {
+        if (trak.kind === 'vide') found.video ??= cc(v, body + 12);
+        if (trak.kind === 'soun') (found.audio ??= []).push(cc(v, body + 12));
+      }
+      o += size;
+    }
+  };
+  for (let at = 0, n = 0; at + 8 <= file.size && n < 200; n++) {
+    const v = new DataView(await file.slice(at, at + 16).arrayBuffer());
+    let size = v.getUint32(0), head = 8;
+    if (size === 1 && v.byteLength >= 16) { size = Number(v.getBigUint64(8)); head = 16; }
+    if (size === 0) size = file.size - at;
+    if (size < head) break;
+    if (cc(v, 4) === 'moov') {
+      if (size > 1e8) break;
+      const m = new DataView(await file.slice(at + head, at + size).arrayBuffer());
+      walk(m, 0, m.byteLength, null);
+      break;
+    }
+    at += size;
+  }
+  return found;
+}
+let paintFail = () => {};
+async function fail() {
+  if (failed || !current) return;
+  failed = true;
+  const m = current, mine = session;
+  let readable = true, codecs = {};
+  try { await m.file.slice(0, 16).arrayBuffer(); } catch { readable = false; }
+  if (readable) try { codecs = await readCodecs(m.file); } catch { /* damaged file */ }
+  if (mine !== session) return;
+  video.pause();
+  $('#big-play').hidden = true;
+  const v = codecs.video, known = CODECS[v] || v;
+  let title = 'failTitle', text, tip;
+  if (!readable) { title = 'failUnreadable'; text = 'failUnreadableText'; tip = 'failUnreadableTip'; }
+  else if (v && v !== 'avc1' && v !== 'avc3') { text = 'failCodec'; tip = /^(hvc1|hev1|dvh)/.test(v) ? 'failHevcTip' : 'failCodecTip'; }
+  else if (v) { text = 'failDamaged'; tip = 'failDamagedTip'; }
+  else { text = 'failNoVideo'; tip = 'failNoVideoTip'; }
+  (paintFail = () => {
+    $('#fail-title').textContent = tr(title);
+    $('#fail-text').textContent = tr(text, { codec: known });
+    $('#fail-tip').textContent = tr(tip);
+  })();
+  $('#fail').hidden = false;
+  player.classList.add('failed');
+  tick(); wake();
+}
+async function checkAudio(m, mine) {
+  let c; try { c = await readCodecs(m.file); } catch { return; }
+  if (mine !== session || failed || !c.audio?.length) return;
+  const bad = c.audio.every(a => !/^(mp4a|\.mp3|Opus|fLaC)$/.test(a) && !video.canPlayType(`audio/mp4; codecs="${a}"`));
+  if (bad) toast(say('silentMovie', { codec: CODECS[c.audio[0]] || c.audio[0] }), true);
+}
+$('#fail-back').onclick = goBack;
+$('#btn-back').onclick = goBack;
+function goBack() {
+  const m = current, broken = failed;
+  closePlayer();
+  if (broken && m && !m.folder && !watched(m)) movies.splice(movies.indexOf(m), 1);
+  showList();
+}
+
+/* ---- Showing and hiding the controls ---- */
+let idleTimer = 0;
+const IDLE_MS = 3000;
+const mayHide = () => current && !failed && !video.paused && !video.ended && !openMenuEl && !seeking && $('#big-play').hidden;
+function wake() {
+  player.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(function hide() {
+    if (mayHide()) { player.classList.add('idle'); placeSubs(); }
+    else if (current) idleTimer = setTimeout(hide, IDLE_MS);
+  }, IDLE_MS);
+  placeSubs();
+}
+let lastXY = '';
+on(stage, 'pointermove', e => { const xy = `${e.screenX},${e.screenY}`; if (xy !== lastXY) { lastXY = xy; wake(); } }); // ignores synthetic moves from layout changes
+on(controls, 'focusin', wake);
+on($('.pill'), 'focusin', wake);
+
+let tapWasIdle = false;
+on(stage, 'pointerdown', e => { tapWasIdle = player.classList.contains('idle'); if (e.pointerType !== 'mouse') wake(); });
+on(video, 'click', e => {
+  if (menuJustClosed) return;
+  if (e.pointerType && e.pointerType !== 'mouse') {
+    if (!tapWasIdle && mayHide()) { player.classList.add('idle'); placeSubs(); }
+    return;
+  }
+  togglePlay();
+});
+on(video, 'dblclick', toggleFs);
+$('#btn-play').onclick = $('#big-play').onclick = togglePlay;
+$('#btn-mute').onclick = toggleMute;
+
+/* ---- Fullscreen: on the player container so subtitles and settings stay visible ---- */
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+const exitFs = () => (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+function toggleFs() {
+  if (fsElement()) return exitFs();
+  const req = player.requestFullscreen || player.webkitRequestFullscreen;
+  req?.call(player)?.catch?.(() => toast(say('fullscreenBlocked'), true));
+}
+if (!player.requestFullscreen && !player.webkitRequestFullscreen) $('#btn-full').hidden = true;
+$('#btn-full').onclick = toggleFs;
+function paintFull() {
+  const f = !!fsElement(), b = $('#btn-full');
+  setIcon(b, f ? 'unfull' : 'full');
+  b.setAttribute('aria-label', tr(f ? 'exitFullscreen' : 'fullscreen'));
+  b.title = tr(f ? 'exitFullscreenKey' : 'fullscreenKey');
+}
+on(document, 'fullscreenchange webkitfullscreenchange', () => { paintFull(); layout(); wake(); });
+
+/* ---- Menus ---- */
+let openMenuEl = null, menuJustClosed = false;
+function openMenu(btn, menu, byKey) {
+  closeMenus();
+  openMenuEl = menu; menu.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  if (byKey) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus();
+  wake();
+}
+function closeMenus(refocus) {
+  if (!openMenuEl) return;
+  const btn = $(`[aria-controls="${openMenuEl.id}"]`);
+  const inside = openMenuEl.contains(document.activeElement);
+  openMenuEl.hidden = true; openMenuEl = null;
+  btn.setAttribute('aria-expanded', 'false');
+  if (refocus || inside) btn.focus();
+  wake();
+}
+function wireMenu(btn, menu, build) {
+  btn.onclick = () => { if (openMenuEl === menu) return closeMenus(true); build(); openMenu(btn, menu, lastInput === 'key'); };
+  on(menu, 'keydown', e => {
+    const items = [...menu.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+    const go = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (go !== undefined) { e.preventDefault(); e.stopPropagation(); items[(go + items.length) % items.length].focus(); }
+    if (e.key === 'Tab') closeMenus();
+  });
+}
+const menuItem = (label, small, checked, act) => h('button', {
+  title: small, role: checked === null ? 'menuitem' : 'menuitemradio', tabindex: '-1', 'aria-checked': checked === null ? null : String(checked),
+  onclick: () => { closeMenus(lastInput === 'key'); act(); }
+}, h('span', {}, label), checked && icon('check'));
+
+wireMenu($('#btn-speed'), $('#menu-speed'), () => $('#menu-speed').replaceChildren(...RATES.map(r =>
+  menuItem(tr(r === 1 ? 'rateNormal' : 'rate', { n: r }), null, r === prefs.rate, () => { prefs.rate = r; applyRate(); savePrefs(); }))));
+wireMenu($('#btn-cc'), $('#menu-cc'), () => $('#menu-cc').replaceChildren(
+  ...shownTracks(current).map(t => menuItem(t.label, t.name, t === track, () => { rememberLang(t); selectTrack(t.key); })),
+  menuItem(tr('off'), null, !track, () => selectTrack('off')),
+  menuItem(tr('addSubsMore'), null, null, () => chooseSubs(current))));
+on(document, 'pointerdown', e => {
+  menuJustClosed = false;
+  if (openMenuEl && !openMenuEl.contains(e.target) && !e.target.closest('[aria-haspopup]')) { closeMenus(); menuJustClosed = true; }
+}, true);
+
+/* ---- On-screen indicator ---- */
+const osdEl = $('#osd'); let osdTimer = 0;
+function osd(iconName, text) {
+  osdEl.replaceChildren(icon(iconName), h('span', { class: 'num' }, text));
+  osdEl.classList.add('on');
+  clearTimeout(osdTimer);
+  osdTimer = setTimeout(() => osdEl.classList.remove('on'), 1100);
+}
+
+/* ================================================================
+   Subtitles on screen
+   video time = scale × subtitle time + offset + delay
+   ================================================================ */
+const toVideo = (a, s) => a.scale * s + a.offset + a.delay / 1000;
+const toSub = (a, v) => (v - a.delay / 1000 - a.offset) / a.scale;
+const EPS = 0.001;
+
+function lastStarted(cues, s) {          // index of the last cue with start <= s, or -1
+  let lo = 0, hi = cues.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start <= s) lo = mid + 1; else hi = mid; }
+  return lo - 1;
+}
+function activeCues(t, v) {
+  const s = toSub(t.adj, v) + EPS, out = [];
+  for (let i = lastStarted(t.cues, s); i >= 0 && t.cues[i].maxEnd > s; i--) if (t.cues[i].end > s) out.unshift(i);
+  return out;
+}
+
+let shownKey = '', styleTouched = 0;
+function tick() {
+  if (!current) return;
+  const active = track?.cues && !failed ? activeCues(track, now()) : [];
+  const sample = !active.length && !failed && !settings.hidden && !$('#pane-style').hidden && (video.paused || performance.now() - styleTouched < 3000);
+  const key = sample ? 'sample' : track ? `${track.key}/${track.adj.enc}/${active}` : '';
+  if (key !== shownKey) {
+    shownKey = key;
+    subsEl.replaceChildren(...(sample
+      ? [h('div', { class: 'cue' }, tr('sample'))]
+      : active.map(i => { const d = h('div', { class: 'cue' }); d.append(renderRuns(track.cues[i].runs)); return d; })));
+    placeSubs();
+  }
+  markLines(active);
+}
+
+async function selectTrack(key, initial) {
+  const m = current, t = key === 'off' ? null : m.tracks.find(x => x.key === key) || null;
+  if (t) {
+    try { await loadTrack(t); }
+    catch (e) { if (m === current) { toast(e.say || e.message, true); if (initial) refreshTrackUI(); } return; }
+    if (m !== current) return;
+  }
+  cancelPick();
+  if (t !== track) driftOpen = driftUsed = false;
+  track = t;
+  if (!initial) { m.rec.track = t ? t.key : 'off'; if (t) { m.rec.last = t.key; saveAdj(m, t); } saveRec(m); }
+  else if (t) m.rec.last = t.key;
+  refreshTrackUI();
+}
+function toggleTrack() {
+  if (!current.tracks.length) return osd('cc', tr('noSubsAdded'));
+  if (track) { current.rec.last = track.key; selectTrack('off'); return osd('cc', tr('subsOff')); }
+  const t = current.tracks.find(x => x.key === current.rec.last) || current.tracks[0];
+  selectTrack(t.key).then(() => track && osd('cc', short(track.label, 32)));
+}
+function refreshTrackUI() {
+  $('#btn-cc').setAttribute('aria-pressed', String(!!track));
+  const has = !!track;
+  $('#sync-empty').hidden = has;
+  ['#delay-group', '#drift', '#lines-box'].forEach(s => { $(s).hidden = !has; });
+  shownKey = null;
+  linesFor = null;
+  paintEncoding(); paintSync(); buildLines(); tick();
+}
+
+/* ---- Repeat the last line ---- */
+const repeat = { cue: null, at: -Infinity };
+function repeatLine() {
+  if (failed) return;
+  if (!track) return osd('repeat', tr('noSubsOn'));
+  const { cues } = track, t = seekGoal ?? now(), again = performance.now() - repeat.at < 1500 && cues.includes(repeat.cue);
+  let i = again ? cues.indexOf(repeat.cue) : activeCues(track, t).at(-1) ?? lastStarted(cues, toSub(track.adj, t) + EPS);
+  if (again) { const from = cues[i].start; while (i > 0 && cues[i].start === from) i--; }   // pressed again: one line further back
+  if (i < 0) return osd('repeat', tr('nothingToRepeat'));
+  repeat.cue = cues[i]; repeat.at = performance.now();
+  seekTo(Math.max(0, toVideo(track.adj, cues[i].start) - 0.3));
+  osd('repeat', tr('repeatFrom', { time: fmt(toVideo(track.adj, cues[i].start)) }));
+}
+$('#btn-repeat').onclick = repeatLine;
+
+/* ---- Layout: picture, bars, and where the text sits ---- */
+let pic = { top: 0, height: 0 };
+function layout() {
+  if (view !== 'player') return;
+  const W = stage.clientWidth, H = stage.clientHeight, vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  if (!W || !H) return;
+  const k = Math.min(W / vw, H / vh), w = Math.round(vw * k), ht = Math.round(vh * k), st = prefs.style;
+  const top = st.lift && st.place === 'bar' ? 0 : Math.round((H - ht) / 2);
+  Object.assign(video.style, { width: `${w}px`, height: `${ht}px`, left: `${Math.round((W - w) / 2)}px`, top: `${top}px` });
+  pic = { top, height: ht };
+  // 100% is 4.25% of the player height; narrow phone screens are capped by width.
+  subsEl.style.fontSize = `${(Math.min(H, W) * 0.0425 * st.size / 100).toFixed(2)}px`;
+  $('#bar-hint').hidden = !(st.place === 'bar' && H - ht < H * 0.03);
+  placeSubs();
+}
+function autoPos(H, fs) {
+  // One line sits midway between the picture and the controls; two lines still fit below the picture.
+  if (prefs.style.place !== 'bar') return 0;
+  const bar = H - pic.top - pic.height, one = fs * 1.59, two = fs * 2.94;
+  const bottom = Math.min(CONTROLS_H + (bar - CONTROLS_H - one) / 2, bar - two - H * 0.01);
+  return Math.max(0, (bottom - H * 0.01) / H * 100);
+}
+const CONTROLS_H = 92;
+function placeSubs() {
+  if (view !== 'player') return;
+  const H = stage.clientHeight, st = prefs.style, fs = parseFloat(subsEl.style.fontSize) || 20, bar = st.place === 'bar';
+  const pos = (bar ? st.barPos : st.picPos) ?? autoPos(H, fs);
+  const floor = bar ? 0 : H - pic.top - pic.height, span = bar ? H : pic.height;
+  const margin = bar ? H * 0.01 : pic.height * 0.035;
+  let bottom = floor + margin + pos / 100 * span;
+  bottom = Math.min(bottom, H - (bar ? 0 : pic.top) - subsEl.offsetHeight - H * 0.01);
+  if (!player.classList.contains('idle')) bottom = Math.max(bottom, controls.offsetHeight + 8);
+  subsEl.style.bottom = `${Math.max(0, bottom).toFixed(1)}px`;
+  const v = $('#vpos');
+  if (!settings.hidden && document.activeElement !== v || st.barPos === null && st.picPos === null) { v.value = Math.round(pos); paintRange(v); }
+  $('#vpos-out').textContent = percent(pos);
+}
+new ResizeObserver(layout).observe(stage);
+
+/* ---- Style ---- */
+const FONTS = {
+  sans: '-apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,system-ui,sans-serif',
+  serif: '"New York",Georgia,"Times New Roman",Cambria,serif',
+  mono: 'ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace',
+  casual: '"Comic Sans MS","Chalkboard SE","Comic Neue","Segoe Print",cursive'
+};
+const SWATCHES = {
+  color: [['#FFFFFF', 'white'], ['#FFE14D', 'yellow'], ['#7DE3F4', 'cyan'], ['#9BE58A', 'green']],
+  bg: [['#000000', 'black'], ['#4A4D53', 'gray'], ['#17325C', 'navy'], ['#FFFFFF', 'white']]
+};
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) || 0);
+const rgba = (hex, pct) => `rgba(${rgb(hex).join(',')},${pct / 100})`;
+
+function edgeShadow(st) {
+  if (st.edge === 'none') return 'none';
+  const [r, g, b] = rgb(st.color), dark = r * .3 + g * .59 + b * .11 < 70;
+  const c = rgba(dark ? '#FFFFFF' : '#000000', st.opacity);
+  if (st.edge === 'shadow') return `.05em .06em .05em ${c}, .08em .1em .2em ${c}`;
+  return Array.from({ length: 16 }, (_, i) => `${(Math.cos(i * Math.PI / 8) * .06).toFixed(3)}em ${(Math.sin(i * Math.PI / 8) * .06).toFixed(3)}em .01em ${c}`).join(',');
+}
+const cueRule = document.head.appendChild(document.createElement('style'));
+function applyStyle() {
+  const st = prefs.style;
+  cueRule.textContent = `.cue{font-family:${FONTS[st.font] || FONTS.sans};color:${rgba(st.color, st.opacity)};background:${rgba(st.bg, st.bgOpacity)};text-shadow:${edgeShadow(st)}}`;
+  for (const k of ['size', 'opacity', 'bgOpacity']) { $('#' + k).value = st[k]; $(`#${k}-out`).textContent = percent(st[k]); paintRange($('#' + k)); }
+  for (const k of ['place', 'font', 'edge']) $('#' + k).value = st[k];
+  $('#lift').checked = st.lift;
+  $('#lift').disabled = st.place !== 'bar';
+  for (const k of ['color', 'bg']) {
+    let hit = false;
+    $$(`#sw-${k} button`).forEach(b => { const y = b.dataset.c === st[k].toUpperCase(); hit ||= y; b.setAttribute('aria-pressed', String(y)); });
+    const c = $(`#sw-${k} .custom`);
+    c.classList.toggle('on', !hit);
+    c.lastChild.style.background = hit ? '' : st[k];
+    c.firstChild.value = st[k].toLowerCase();
+  }
+  layout();
+}
+function setStyle(change) {
+  Object.assign(prefs.style, change);
+  savePrefs(); applyStyle();
+  styleTouched = performance.now();
+  tick(); setTimeout(tick, 3050);
+}
+const paintRange = el => el.style.setProperty('--p', `${(el.value - el.min) / (el.max - el.min) * 100}%`);
+
+$('#font').append(...Object.keys(FONTS).map(k => h('option', { value: k, 'data-i18n': 'font_' + k })));
+for (const [k, custom] of [['color', 'customText'], ['bg', 'customBg']]) {
+  $(`#sw-${k}`).append(
+    ...SWATCHES[k].map(([c, n]) => h('button', { class: 'dot', 'data-c': c, 'data-i18n-aria-label': 'color_' + n, 'data-i18n-title': 'color_' + n, onclick: () => setStyle({ [k]: c }) }, h('span', { style: `background:${c}` }))),
+    h('label', { class: 'dot custom', 'data-i18n-title': 'customColor' }, h('input', { type: 'color', 'data-i18n-aria-label': custom, oninput: e => setStyle({ [k]: e.target.value.toUpperCase() }) }), h('span')));
+}
+// After picking with the mouse, focus leaves the dropdown so the shortcuts work again.
+const release = el => { if (lastInput === 'pointer') el.blur(); };
+for (const k of ['place', 'font', 'edge']) on($('#' + k), 'change', e => { setStyle({ [k]: e.target.value }); release(e.target); });
+for (const k of ['size', 'opacity', 'bgOpacity']) on($('#' + k), 'input', e => setStyle({ [k]: +e.target.value }));
+on($('#lift'), 'change', e => setStyle({ lift: e.target.checked }));
+on($('#vpos'), 'input', e => { setStyle({ [prefs.style.place === 'bar' ? 'barPos' : 'picPos']: +e.target.value }); paintRange(e.target); });
+$('#style-reset').onclick = () => { setStyle({ ...STYLE_DEFAULTS }); toast(say('styleResetDone')); };
+
+/* ---- What to hide ---- */
+for (const k of ['hideSounds', 'hideAds']) {
+  $('#' + k).checked = prefs[k];
+  on($('#' + k), 'change', e => {
+    prefs[k] = e.target.checked; savePrefs();
+    for (const m of movies) for (const t of m.tracks) if (t.all) t.cues = visibleCues(t.all);
+    shownKey = linesFor = null;
+    buildLines(); tick();
+  });
+}
+
+/* ---- Encoding ---- */
+$('#encoding').append(h('option', { value: 'auto' }), ...ENCODINGS.map(v => h('option', { value: v, 'data-i18n': 'enc_' + v })));
+function paintEncoding() {
+  const s = $('#encoding');
+  s.disabled = !track;
+  s.value = track?.adj.enc || 'auto';
+  s.options[0].textContent = track && track.adj.enc === 'auto' ? tr('autoNow', { encoding: tr('enc_' + track.used) }) : tr('auto');
+}
+on($('#encoding'), 'change', async e => {
+  if (!track) return;
+  const t = track, before = t.adj.enc, { all, cues, used } = t;
+  t.adj.enc = e.target.value; t.cues = null;
+  try { await loadTrack(t); saveAdj(current, t); }
+  catch { t.adj.enc = before; t.all = all; t.cues = cues; t.used = used; toast(say('encodingFailed'), true); }
+  release(e.target);
+  if (t === track) refreshTrackUI();
+});
+
+/* ================================================================
+   Sync
+   ================================================================ */
+const MAX_DELAY = 6 * 3600 * 1000;
+const FPS = { up: (24000 / 1001) / 25, down: 25 / (24000 / 1001) };
+let pick = null;                          // null | 'start' | 'end'
+let driftOpen = false, driftUsed = false; // the section opens by itself once a point or a correction is in use
+
+// A subtitle you adjusted stays with its movie, also when you use another language elsewhere.
+function changed() { current.rec.track ??= track.key; saveAdj(current, track); paintSync(); refreshTimes(); tick(); }
+function setDelay(ms) {
+  if (!track || !Number.isFinite(ms)) return;
+  track.adj.delay = clamp(Math.round(ms), -MAX_DELAY, MAX_DELAY);
+  changed();
+}
+function remember(note) {
+  track.undo.push({ adj: { ...track.adj }, points: { ...track.points } });
+  if (track.undo.length > 30) track.undo.shift();
+  track.note = note;
+}
+function undo() {
+  const u = track?.undo.pop();
+  if (!u) return;
+  const enc = track.adj.enc;
+  track.adj = { ...u.adj, enc }; track.points = u.points;
+  const { delay } = track.adj;
+  track.note = say('undone', { delay: () => fmtDelay(delay) });
+  changed();
+}
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+function parseDelay(text) {
+  if (num(1000, { useGrouping: 'always' }).includes('.')) text = text.replace(/\.(?=\d{3}(?!\d))/g, '');   // "1.500 ms" in languages that write it that way
+  const t = text.replace(/[−–]/g, '-').replace(/\s|,|ms/gi, '');
+  return /^[+-]?\d+$/.test(t) ? +t : null;
+}
+function paintSync() {
+  if (!track) return;
+  const a = track.adj, p = track.points, d = $('#delay'), jump = prefs.mode === 'jump';
+  if (document.activeElement !== d) d.value = signed(a.delay);
+  $('#delay-reset').hidden = a.delay === 0;
+  for (const w of ['start', 'end']) {
+    const b = $(`#set-${w}`);
+    b.setAttribute('aria-pressed', String(pick === w));
+    b.classList.toggle('set', !!p[w]);
+    b.title = p[w] ? p[w].text : '';
+    $(`#pt-${w}`).textContent = pick === w ? tr('clickLine') : p[w] ? tr('matchedAt', { time: fmt(p[w].video) }) : tr('pickLine');
+  }
+  const fixed = a.scale !== 1 || a.offset !== 0;
+  $('#fps').value = a.method in FPS ? a.method : 'none';
+  const used = fixed || !!p.start || !!p.end;
+  $('#fix-reset').hidden = !used;
+  if (used && !driftUsed) driftOpen = true;
+  driftUsed = used;
+  $('#drift-toggle').setAttribute('aria-expanded', String(driftOpen));
+  $('#drift-body').hidden = !driftOpen;
+  $('#fix-status').textContent = a.method === 'up' ? tr('fixUp')
+    : a.method === 'down' ? tr('fixDown')
+    : a.method === 'points' ? tr('fixPoints', { speed: num(1 / a.scale, { minimumFractionDigits: 4, maximumFractionDigits: 4 }) })
+    : tr('fixHint');
+  $$('input[name=mode]').forEach(i => { i.checked = i.value === prefs.mode; });
+  $('#lines-box').classList.toggle('picking', !!pick);
+  $('#l-lines').textContent = tr(jump && !pick ? 'clickGo' : 'clickHear');
+  $('#mode-hint').textContent = pick ? tr(pick === 'start' ? 'setsStart' : 'setsEnd') : track.note?.() || '';
+  $('#mode-hint').hidden = !pick && !track.note;
+  $('#pick-cancel').hidden = !pick;
+  $('#undo').hidden = !!pick || !track.undo.length;
+}
+$$('[data-delay]').forEach(b => { b.onclick = () => { track.note = null; setDelay(track.adj.delay + +b.dataset.delay); }; });
+$('#delay-reset').onclick = () => { track.note = null; setDelay(0); };
+on($('#delay'), 'focus', e => e.target.select());
+on($('#delay'), 'beforeinput', e => { if (e.inputType === 'insertText' && /[^\d+\-−]/.test(e.data || '')) e.preventDefault(); });
+on($('#delay'), 'input', e => { const v = parseDelay(e.target.value); if (v !== null) { track.note = null; setDelay(v); } });
+on($('#delay'), 'blur', e => { if (track) e.target.value = signed(track.adj.delay); });
+on($('#delay'), 'keydown', e => {
+  if (e.key === 'Enter') e.target.blur();
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    setDelay(track.adj.delay + (e.key === 'ArrowUp' ? 50 : -50));
+    e.target.value = signed(track.adj.delay);
+  }
+});
+$('#undo').onclick = undo;
+$$('input[name=mode]').forEach(i => on(i, 'change', () => { prefs.mode = i.value; savePrefs(); if (track) track.note = null; paintSync(); }));
+
+function syncTo(cue, v) {
+  remember(say('lineAt', { line: short(cue.plain, 30), time: fmt(v) }));
+  setDelay((v - (track.adj.scale * cue.start + track.adj.offset)) * 1000);
+}
+
+/* ---- Drift: two points or a frame rate preset ---- */
+let driftMsg = null;
+const driftErr = msg => { driftMsg = msg; paintDriftErr(); };
+const paintDriftErr = () => { const e = $('#drift-err'); e.hidden = !driftMsg; e.textContent = driftMsg?.() || ''; };
+const minGap = () => clamp(duration() * 0.2, 30, 300);
+function setPick(w) { pick = pick === w ? null : w; driftErr(null); paintSync(); if (pick) { following = true; followLine(true); $('#lines-box').scrollIntoView({ block: 'nearest' }); } }
+function cancelPick() { if (pick) { pick = null; driftErr(null); paintSync(); } }
+$('#drift-toggle').onclick = () => {
+  driftOpen = !driftOpen;
+  if (!driftOpen) cancelPick();
+  paintSync();
+  if (driftOpen) $('#drift').scrollIntoView({ block: 'nearest' });
+  followLine();
+};
+$('#set-start').onclick = () => setPick('start');
+$('#set-end').onclick = () => setPick('end');
+$('#pick-cancel').onclick = cancelPick;
+
+function pointsProblem(a, b) {
+  const gap = Math.abs(a.sub - b.sub), need = minGap();
+  if (gap < 0.001) return say('sameLine');
+  if (Math.abs(a.video - b.video) < 1) return say('sameMoment');
+  if (gap < need) return say('tooClose', { gap: fmt(gap), need: fmt(need) });
+  const k = (a.video - b.video) / (a.sub - b.sub);
+  if (k < 0.7 || k > 1.4) return say('pointsMismatch');
+  return null;
+}
+function setPoint(which, cue, v) {
+  const p = { sub: cue.start, video: v, text: cue.plain }, other = track.points[which === 'start' ? 'end' : 'start'];
+  const problem = other && pointsProblem(p, other);
+  if (problem) return driftErr(problem);  // stay in picking mode so the next click can fix it
+  driftErr(null);
+  pick = null;
+  if (!other) {
+    track.points[which] = p;
+    track.note = say(which === 'start' ? 'nextEnd' : 'nextStart');
+    return paintSync();
+  }
+  remember(say('pointsApplied'));
+  track.points = { ...track.points, [which]: p };
+  const [a, b] = [p, other].sort((x, y) => x.sub - y.sub), scale = (b.video - a.video) / (b.sub - a.sub);
+  Object.assign(track.adj, { scale, offset: a.video - scale * a.sub, delay: 0, method: 'points' });
+  changed();
+}
+on($('#fps'), 'change', e => {
+  const v = e.target.value;
+  remember(say(v === 'none' ? 'fixRemoved' : 'fixApplied'));
+  track.points = {};
+  cancelPick(); driftErr(null);
+  Object.assign(track.adj, { scale: FPS[v] || 1, offset: 0, method: v });
+  release(e.target);
+  changed();
+});
+$('#fix-reset').onclick = () => {
+  if (track.adj.method !== 'none') remember(say('fixRemoved'));
+  track.points = {};
+  cancelPick(); driftErr(null);
+  Object.assign(track.adj, { scale: 1, offset: 0, method: 'none' });
+  changed();
+};
+
+/* ---- Dialogue list ---- */
+const linesEl = $('#lines'), followBtn = $('#follow');
+let linesFor = null, nowSet = new Set(), nearest = -1, following = true, hoverUntil = 0;
+const syncOpen = () => !settings.hidden && !$('#pane-sync').hidden;
+
+function buildLines() {
+  if (!syncOpen()) return;
+  if (!track) { linesEl.replaceChildren(); linesFor = null; return; }
+  const tag = `${track.key}/${track.adj.enc}`;
+  if (linesFor === tag) return;
+  linesFor = tag; nowSet = new Set(); nearest = -1; following = true;
+  linesEl.replaceChildren(...track.cues.map((c, i) => h('button', { class: 'line', 'data-i': i, tabindex: i ? '-1' : '0' }, h('time', {}), h('span', {}, c.plain))));
+  paintNoLines();
+  $('#no-lines').hidden = track.cues.length > 0;
+  refreshTimes(true);
+  if (query) runSearch();
+}
+
+const paintNoLines = () => { $('#no-lines').textContent = track ? tr(track.cues.length ? 'noLines' : 'allHidden') : ''; };
+
+/* Search: ignores case and accents, and treats a line break like a space. */
+let query = '', found = null;   // found: number of hits shown next to the search box
+const paintCount = () => { $('#search-count').textContent = query && found !== null ? tr('lines', { n: found }) : ''; };
+const searchBox = $('#search'), LETTERS = { 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'đ': 'd', 'ð': 'd', 'ł': 'l', 'ı': 'i', '’': "'", '‘': "'", '“': '"', '”': '"' };
+const foldChar = c => LETTERS[c = c.toLowerCase()] ?? c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+// Folded text plus, for each folded character, the place in the original it came from.
+function fold(text) {
+  let out = ''; const from = [];
+  let at = 0;
+  for (const c of text) {
+    const f = /\s/.test(c) ? (out && !out.endsWith(' ') ? ' ' : '') : foldChar(c);
+    for (let i = 0; i < f.length; i++) from.push(at);
+    out += f; at += c.length;
+  }
+  from.push(text.length);
+  return { out, from };
+}
+function runSearch() {
+  query = fold(searchBox.value).out.trim();
+  $('#search-clear').hidden = !searchBox.value;
+  if (!query) { found = null; paintCount(); }
+  if (!track || linesFor === null) return;
+  let hits = 0, first = null;
+  track.cues.forEach((c, n) => {
+    const row = linesEl.children[n], span = row.lastChild, parts = [];
+    let hit = !query, end = 0;
+    if (query) {
+      const f = c.folded ??= fold(c.plain);
+      for (let i = f.out.indexOf(query); i >= 0; i = f.out.indexOf(query, i + query.length)) {
+        const a = f.from[i], b = Math.max(f.from[i + query.length], a + 1);
+        if (a < end) continue;
+        parts.push(c.plain.slice(end, a), h('mark', {}, c.plain.slice(a, b)));
+        end = b; hit = true;
+      }
+    }
+    if (parts.length) span.replaceChildren(...parts, c.plain.slice(end)); else if (span.firstElementChild) span.textContent = c.plain;
+    row.hidden = !hit;
+    if (hit) { hits++; first ??= row; }
+    if (query) row.tabIndex = -1;
+  });
+  found = hits; paintCount();
+  $('#no-lines').hidden = track.cues.length ? !query || hits > 0 : false;
+  if (query) { if (first) first.tabIndex = 0; linesEl.scrollTop = 0; followLine(); }
+  else { const row = linesEl.children[nearest] || linesEl.firstChild; if (row) row.tabIndex = 0; following = true; hoverUntil = 0; followLine(true); }
+}
+function clearSearch() { if (searchBox.value) { searchBox.value = ''; runSearch(); } }
+const firstRow = () => linesEl.querySelector('.line:not([hidden])');
+on(searchBox, 'input', runSearch);
+on(searchBox, 'keydown', e => {
+  if (e.isComposing) return;
+  if (e.key === 'Escape') { e.preventDefault(); if (searchBox.value) clearSearch(); else searchBox.blur(); }
+  if (e.key === 'Enter') { e.preventDefault(); if (query) useLine(firstRow()); }
+  if (e.key === 'ArrowDown' && firstRow()) { e.preventDefault(); lastInput = 'key'; (query ? firstRow() : linesEl.querySelector('.line[tabindex="0"]') || firstRow()).focus(); }
+});
+$('#search-clear').onclick = () => { clearSearch(); searchBox.focus(); };
+function openSearch() {
+  cancelPick();
+  if (prefs.mode !== 'jump') { prefs.mode = 'jump'; savePrefs(); if (track) track.note = null; }
+  if (settings.hidden) toggleSettings(true);
+  if ($('#pane-sync').hidden) showTab('sync'); else paintSync();
+  if (!track) return osd('search', tr('noSubsOn'));
+  searchBox.focus(); searchBox.select();
+}
+let timesQueued = false;
+function refreshTimes(immediately) {
+  if (!syncOpen() || !track || (timesQueued && !immediately)) return;
+  const run = () => {
+    timesQueued = false;
+    if (!track || linesFor === null) return;
+    const rows = linesEl.children;
+    for (let i = 0; i < rows.length; i++) {
+      const s = fmt(toVideo(track.adj, track.cues[i].start)), el = rows[i].firstChild;
+      if (el.textContent !== s) el.textContent = s;
+    }
+  };
+  if (immediately) return run();
+  timesQueued = true;
+  requestAnimationFrame(run);
+}
+function markLines(active) {
+  if (!syncOpen() || !track || linesFor === null) return;
+  const rows = linesEl.children;
+  for (const i of nowSet) if (!active.includes(i)) { rows[i]?.classList.remove('now'); rows[i]?.removeAttribute('aria-current'); }
+  for (const i of active) if (!nowSet.has(i)) { rows[i]?.classList.add('now'); rows[i]?.setAttribute('aria-current', 'true'); }
+  nowSet = new Set(active);
+  const near = active.length ? active[0] : Math.max(0, lastStarted(track.cues, toSub(track.adj, now()) + EPS));
+  if (near !== nearest) {
+    if (!query && !linesEl.contains(document.activeElement)) { rows[nearest]?.setAttribute('tabindex', '-1'); rows[near]?.setAttribute('tabindex', '0'); }
+    nearest = near;
+    followLine();
+  }
+}
+// Following pauses while you browse the list, so a line never slides away under the pointer.
+function followLine(force) {
+  followBtn.hidden = following || !track || !!query;
+  if (!following || query || (!force && performance.now() < hoverUntil)) return;
+  const row = linesEl.children[nearest];
+  if (!row) return;
+  const far = Math.abs(linesEl.scrollTop - row.offsetTop) > linesEl.clientHeight * 2;
+  let top = row.offsetTop - linesEl.clientHeight / 2 + row.offsetHeight / 2;
+  // Start on a whole line, so no line is cut off at the top.
+  for (let i = nearest; i >= 0; i--) if (i === 0 || linesEl.children[i - 1].offsetTop < top) { top = linesEl.children[i].offsetTop; break; }
+  linesEl.scrollTo({ top, behavior: far || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+const stopFollowing = () => { following = false; followLine(); };
+on(linesEl, 'wheel touchmove', stopFollowing, { passive: true });
+on(linesEl, 'pointerdown', e => { if (e.target === linesEl) stopFollowing(); });   // scrollbar
+on(linesEl, 'pointermove', () => { hoverUntil = performance.now() + 4000; });
+on(linesEl, 'pointerleave', () => { hoverUntil = 0; });
+followBtn.onclick = () => { following = true; hoverUntil = 0; followLine(true); };
+
+on(linesEl, 'click', e => useLine(e.target.closest('.line')));
+function useLine(row) {
+  if (!row || !track) return;
+  const cue = track.cues[+row.dataset.i], v = seekGoal ?? now();
+  if (pick) return setPoint(pick, cue, v);
+  if (prefs.mode === 'sync') { syncTo(cue, v); }
+  else {
+    const to = toVideo(track.adj, cue.start);
+    if (to > duration()) return toast(say('lineAfterEnd'), true);
+    seekTo(Math.max(0, to));
+  }
+  following = true;
+  followBtn.hidden = true;
+}
+on(linesEl, 'keydown', e => {
+  if (lastInput !== 'key') return;
+  const rows = [...linesEl.children].filter(r => !r.hidden), i = rows.indexOf(document.activeElement);
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, PageDown: i + 8, PageUp: i - 8, Home: 0, End: rows.length - 1 }[e.key];
+  if (i < 0 || to === undefined) return;
+  e.preventDefault();
+  stopFollowing();
+  const next = rows[clamp(to, 0, rows.length - 1)];
+  rows[i].tabIndex = -1; next.tabIndex = 0; next.focus();
+});
+
+/* ================================================================
+   Settings panel
+   ================================================================ */
+function toggleSettings(openIt = settings.hidden) {
+  const inside = settings.contains(document.activeElement);
+  settings.hidden = !openIt;
+  $('#btn-settings').setAttribute('aria-expanded', String(openIt));
+  if (openIt) { styleTouched = performance.now(); setTimeout(tick, 3050); linesFor = null; paintSync(); layout(); buildLines(); }
+  else { cancelPick(); if (inside) $('#btn-settings').focus(); }
+  shownKey = null;
+  layout(); tick(); wake();
+}
+const TABS = ['style', 'sync', 'audio'];
+function showTab(name, focus) {
+  for (const n of TABS) {
+    const sel = n === name, b = $(`#tab-${n}`);
+    b.setAttribute('aria-selected', String(sel));
+    b.tabIndex = sel ? 0 : -1;
+    $(`#pane-${n}`).hidden = !sel;
+    if (sel && focus) b.focus();
+  }
+  if (name !== 'sync') cancelPick();
+  if (name === 'style') { styleTouched = performance.now(); setTimeout(tick, 3050); }
+  shownKey = null; linesFor = null;
+  paintSync(); buildLines(); tick(); followLine(true);
+}
+$('#btn-settings').onclick = () => toggleSettings();
+$('#btn-close').onclick = () => toggleSettings(false);
+$('#tab-style').onclick = () => showTab('style');
+$('#tab-sync').onclick = () => showTab('sync');
+$('#tab-audio').onclick = () => showTab('audio');
+on($('[role=tablist]'), 'keydown', e => {
+  if (lastInput !== 'key' || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+  e.preventDefault();
+  const i = TABS.findIndex(n => !$(`#pane-${n}`).hidden);
+  showTab(TABS[{ ArrowLeft: i + 2, ArrowRight: i + 1, Home: 0, End: 2 }[e.key] % 3], true);
+});
+
+/* ================================================================
+   Keyboard
+   ================================================================ */
+const keysDialog = $('#keys');
+const showKeys = () => keysDialog.open ? keysDialog.close() : keysDialog.showModal();
+$('#btn-keys').onclick = showKeys;
+$('#keys-close').onclick = () => keysDialog.close();
+on(keysDialog, 'click', e => { if (e.target === keysDialog) keysDialog.close(); });
+
+// A control focused with Tab keeps its own Space and arrow keys. A control that was only clicked does not.
+let lastInput = 'pointer';
+on(document, 'pointerdown', () => { lastInput = 'pointer'; }, true);
+on(document, 'keydown', e => { if (e.key === 'Tab') lastInput = 'key'; }, true);
+on(volume, 'change', () => { if (lastInput === 'pointer') volume.blur(); });
+on(seek, 'change', () => { if (lastInput === 'pointer') seek.blur(); });
+
+const isTyping = el => !!el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(range|radio|checkbox|button|color|file)$/.test(el.type)));
+
+function onKey(e) {
+  if (e.key === '?' && !isTyping(document.activeElement) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); return showKeys(); }
+  if (view !== 'player' || keysDialog.open || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  const el = document.activeElement;
+  if (e.key === 'Escape') {
+    if (openMenuEl) closeMenus(true); else if (pick) cancelPick(); else if (isTyping(el)) el.blur(); else if (!settings.hidden && !fsElement()) toggleSettings(false);
+    return;
+  }
+  if (e.key === 'Tab') return wake();
+  if (isTyping(el)) return;
+  const byKey = lastInput === 'key' && el && el !== document.body, range = el?.type === 'range';
+  if (e.key === ' ' && byKey && !range && el.closest('button,summary,input,label')) return;
+  if (e.key.startsWith('Arrow')) {
+    if (openMenuEl || (range && el !== seek)) return;
+    if (byKey && el.closest('[role=tablist],[role=radiogroup],#lines')) return;
+  }
+  const once = fn => { if (!e.repeat) fn(); };
+  const nudge = d => { if (!track) return osd('clock', tr('noSubsOn')); track.note = null; setDelay(track.adj.delay + d); osd('clock', tr('delayNow', { delay: fmtDelay(track.adj.delay) })); };
+  const vol = d => { setVolume((prefs.muted ? 0 : prefs.volume) + d); osd(prefs.volume ? 'vol' : 'mute', tr('volumeNow', { n: Math.round(prefs.volume * 100) })); };
+  const keys = {
+    ' ': () => once(() => { if (failed) return; const p = video.paused; togglePlay(); osd(p ? 'play' : 'pause', tr(p ? 'play' : 'pause')); }),
+    arrowleft: () => { seekBy(-5); osd('seekback', tr('back5', { time: fmt(seekGoal ?? now()) })); },
+    arrowright: () => { seekBy(5); osd('seek', tr('forward5', { time: fmt(seekGoal ?? now()) })); },
+    arrowup: () => vol(0.05), arrowdown: () => vol(-0.05),
+    g: () => nudge(-50), h: () => nudge(50),
+    r: () => once(repeatLine),
+    '/': () => once(openSearch),
+    c: () => once(toggleTrack),
+    b: () => once(() => { setBoost({ off: 'low', low: 'high', high: 'off' }[prefs.boost]); osd('voice', tr({ off: 'boostOff', low: 'boostLow', high: 'boostHigh' }[prefs.boost])); }),
+    f: () => once(() => { osd(fsElement() ? 'unfull' : 'full', tr(fsElement() ? 'exitFullscreen' : 'fullscreen')); toggleFs(); }),
+    m: () => once(() => { toggleMute(); osd(prefs.muted ? 'mute' : 'vol', prefs.muted ? tr('muted') : tr('volumeNow', { n: Math.round(prefs.volume * 100) })); }),
+    s: () => once(() => { toggleSettings(); osd('gear', tr(settings.hidden ? 'settingsClosed' : 'settings')); })
+  };
+  const act = keys[e.key.toLowerCase()];
+  if (act) { e.preventDefault(); act(); }
+}
+on(document, 'keydown', onKey);
+// Stops Space from also clicking a button that only has focus because it was clicked before.
+on(document, 'keyup', e => { if (e.key === ' ' && view === 'player' && lastInput === 'pointer' && document.activeElement?.closest?.('button,summary')) e.preventDefault(); });
+
+/* ================================================================
+   Go
+   ================================================================ */
+for (const s of $$('.lang select')) {
+  s.append(h('option', { value: 'auto', 'data-i18n': 'autoLanguage' }), ...Object.keys(LOCALES).map(code => h('option', { value: code, lang: code }, LOCALES[code].languageName)));
+  on(s, 'change', () => { uiLang = s.value; store.set('language', uiLang); relabel(); release(s); });
+}
+on(window, 'languagechange', () => { if (uiLang === 'auto') relabel(); });
+function paintLabels() {
+  $$('.lang select').forEach(s => { s.value = uiLang; });
+  paintText(); paintPlay(); paintFull(); paintVolume(); paintRate();
+}
+// Another language: writes every text on screen again. The movie, its position, and all choices stay as they are.
+function relabel() {
+  setLocale();
+  closeMenus();
+  paintLabels(); applyStyle(); paintEncoding(); paintSync(); paintDriftErr(); paintNoLines(); paintCount();
+  if (failed) paintFail();
+  if (toastEl.classList.contains('on')) paintToast();
+  if (current) { paintTime(seekGoal ?? now()); if (shownKey === 'sample') shownKey = null; tick(); }
+  if (view !== 'list') return;
+  const before = $('.thumb');
+  paintList();
+  const after = $('.thumb');
+  if (before && after) { before.setAttribute('aria-label', after.getAttribute('aria-label')); after.replaceWith(before); }   // keeps its picture
+}
+
+paintLabels(); applyStyle(); applyVolume(); applyRate(); paintBoost(); refreshTrackUI();
+if (store.get('folders')) $('#start').hidden = true;   // go straight to the list, without a flash of the start screen
+restoreFolders().then(() => { if (!store.persistent) toast(say('storageBlocked')); });
+})();
+</script>
+</body>
+</html>
