@@ -10,7 +10,7 @@ Pemutar video untuk film MP4 di komputer dengan file subtitle SRT terpisah. Taka
 
 ## Mulai memakai
 
-1. Buka [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) di Chrome atau Edge di komputer.
+1. Buka [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) di Chrome di komputer.
 2. Taruh film dan subtitle-nya, atau satu folder sekaligus.
 
 ### Pakai tanpa internet
@@ -54,10 +54,14 @@ Film dan subtitle tetap di komputermu dan tidak pernah diunggah, termasuk saat m
 
 ## Yang perlu diketahui
 
-- Sudah diuji di Chrome di macOS. Browser dan sistem lain belum diuji.
+- Disarankan memakai Chrome. Takarir sudah diuji di Chrome di macOS. Edge seharusnya juga bisa, tetapi belum diuji, begitu pula browser dan sistem lain.
 - Paling cocok untuk video H.264 dengan audio AAC. Format lain seperti HEVC tergantung browser dan komputer. MKV tidak didukung.
 - Chrome bisa meminta izin akses folder lagi setelah halaman ditutup.
 - Posisi film dan pengaturan disimpan di browser. Menghapus data situs di browser juga menghapusnya.
+
+## Menambah bahasa
+
+Semua teks antarmuka ada di objek `LOCALES` di dalam `takarir.html`. Salin blok `en`, ganti kode bahasa dan `languageName`, lalu terjemahkan sisanya. Bahasa baru otomatis muncul di pilihan bahasa, dan teks yang belum diterjemahkan tampil dalam bahasa Inggris.
 
 ## Lisensi
 

@@ -12,7 +12,7 @@ A video player for local MP4 movies with separate SRT subtitles. It runs in your
 
 ## Get started
 
-1. Open [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) in Chrome or Edge on a computer.
+1. Open [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) in Chrome on a computer.
 2. Drop in a movie and its subtitles, or a whole folder.
 
 ### Use it offline
@@ -58,7 +58,7 @@ Your movies and subtitles stay on your computer and are never uploaded, on the w
 
 ## Good to know
 
-- Tested in Chrome on macOS. Other browsers and systems have not been tested yet.
+- Chrome is recommended. Takarir has been tested in Chrome on macOS. Edge should work too, but it has not been tested yet, and neither have other browsers and systems.
 - Works best with H.264 video and AAC audio. Other formats, such as HEVC, depend on your browser and computer. MKV is not supported.
 - Chrome may ask for access to your folders again after you close the page.
 - Progress and settings are saved in the browser. Clearing its site data removes them.
