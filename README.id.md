@@ -2,15 +2,23 @@
 
 [English](README.md)
 
-Pemutar video untuk film MP4 di komputer dengan file subtitle SRT terpisah. Takarir hanya berupa satu file HTML yang dibuka di browser, tanpa perlu dipasang.
+Pemutar video untuk film MP4 di komputer dengan file subtitle SRT terpisah. Takarir berjalan di browser, tanpa perlu dipasang.
+
+**[Buka Takarir](https://thaariqnst.github.io/takarir/)**
 
 ![Tampilan bahasa Indonesia dengan pengaturan gaya subtitle](screenshots/style-indonesia.png)
 
 ## Mulai memakai
 
-1. Unduh `takarir.html` dari [rilis terbaru](../../releases/latest).
-2. Buka di Chrome atau Edge di komputer.
-3. Taruh film dan subtitle-nya, atau satu folder sekaligus.
+1. Buka [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) di Chrome atau Edge di komputer.
+2. Taruh film dan subtitle-nya, atau satu folder sekaligus.
+
+### Pakai tanpa internet
+
+1. Unduh **Source code (zip)** dari [rilis terbaru](../../releases/latest), lalu ekstrak.
+2. Buka `takarir.html`. Seluruh pemutarnya ada di satu file itu.
+
+Situs web dan file unduhan menyimpan posisi film dan pengaturan secara terpisah.
 
 ## Fitur
 
@@ -25,7 +33,7 @@ Pemutar video untuk film MP4 di komputer dengan file subtitle SRT terpisah. Taka
 
 ## Privasi
 
-File tetap di komputermu. Takarir tidak punya server, akun, atau pelacak, dan bisa dipakai tanpa internet. Aturan keamanan di halamannya memblokir permintaan ke jaringan.
+Film dan subtitle tetap di komputermu dan tidak pernah diunggah, termasuk saat memakai situs web. Takarir tidak punya akun atau pelacak, dan aturan keamanan di pemutarnya memblokir permintaan ke jaringan. Situsnya di-hosting di GitHub Pages, jadi GitHub mungkin mencatat kunjungan ke sana.
 
 ## Shortcut keyboard
 

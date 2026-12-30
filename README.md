@@ -2,7 +2,9 @@
 
 [Bahasa Indonesia](README.id.md)
 
-A video player for local MP4 movies with separate SRT subtitles. It is a single HTML file that opens in your browser, with nothing to install.
+A video player for local MP4 movies with separate SRT subtitles. It runs in your browser, with nothing to install.
+
+**[Open Takarir](https://thaariqnst.github.io/takarir/)**
 
 *Takarir* is the Indonesian word for subtitles.
 
@@ -10,9 +12,15 @@ A video player for local MP4 movies with separate SRT subtitles. It is a single 
 
 ## Get started
 
-1. Download `takarir.html` from the [latest release](../../releases/latest).
-2. Open it in Chrome or Edge on a computer.
-3. Drop in a movie and its subtitles, or a whole folder.
+1. Open [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) in Chrome or Edge on a computer.
+2. Drop in a movie and its subtitles, or a whole folder.
+
+### Use it offline
+
+1. Download **Source code (zip)** from the [latest release](../../releases/latest) and unzip it.
+2. Open `takarir.html`. The whole player is in that one file.
+
+The website and the downloaded file save your progress separately.
 
 ## Features
 
@@ -29,7 +37,7 @@ A video player for local MP4 movies with separate SRT subtitles. It is a single 
 
 ## Privacy
 
-Your files stay on your computer. Takarir has no server, account, or tracking, and works without internet. The page's own security policy blocks network requests.
+Your movies and subtitles stay on your computer and are never uploaded, on the website too. Takarir has no accounts or tracking, and the player's own security policy blocks network requests. The website is hosted by GitHub Pages, so GitHub may log visits to it.
 
 ## Keyboard shortcuts
 
