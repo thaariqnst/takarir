@@ -74,6 +74,8 @@ Your movies and subtitles stay on your computer and are never uploaded, on the w
 
 All interface text is in the `LOCALES` object in `takarir.html`. Copy the `en` block, change its language code and `languageName`, and translate the rest. The new language appears in the menu by itself, and any missing text falls back to English.
 
+The install page has its own texts, in the `TEXTS` object in `install.html`. Add a block with the same language code there and translate all of it, because missing texts on that page don't fall back to English.
+
 ## License
 
 [MIT](LICENSE)

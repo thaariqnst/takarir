@@ -70,6 +70,8 @@ Film dan subtitle tetap di komputermu dan tidak pernah diunggah, termasuk saat m
 
 Semua teks antarmuka ada di objek `LOCALES` di dalam `takarir.html`. Salin blok `en`, ganti kode bahasa dan `languageName`, lalu terjemahkan sisanya. Bahasa baru otomatis muncul di pilihan bahasa, dan teks yang belum diterjemahkan tampil dalam bahasa Inggris.
 
+Halaman install punya teksnya sendiri, di objek `TEXTS` di dalam `install.html`. Tambahkan blok dengan kode bahasa yang sama di sana, lalu terjemahkan semuanya, karena teks yang kurang di halaman itu tidak diganti dengan bahasa Inggris.
+
 ## Lisensi
 
 [MIT](LICENSE)
