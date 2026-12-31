@@ -45,6 +45,8 @@ svg{display:block;width:24px;height:24px;flex:none}
 .text-btn{flex:none;white-space:nowrap;min-height:44px;padding:0 12px;margin-right:-12px;color:var(--accent);font-size:15px;font-weight:600;border-radius:var(--radius)}
 .text-btn:hover{color:var(--accent-hover)}
 
+@media (display-mode:standalone){.install{display:none!important}}
+
 /* Start and list ------------------------------------------------ */
 .page{min-height:100%;display:flex;flex-direction:column;padding:32px 40px;gap:32px}
 .brand{font-size:20px;font-weight:700}
@@ -67,8 +69,9 @@ svg{display:block;width:24px;height:24px;flex:none}
 #list header div:last-child{display:flex;flex-wrap:wrap;gap:8px}
 #list main{width:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 #list h1{font-size:36px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
-#list-sub{font-size:16px;color:var(--muted)}
+#list-sub{max-width:640px;font-size:16px;color:var(--muted)}
 #open-all{margin-top:20px}
+#list footer{width:100%;max-width:960px;margin:0 auto}
 #folders{display:flex;flex-direction:column;gap:32px}
 .folder-head{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
 .folder-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;margin-right:auto;text-align:left;border-radius:var(--radius)}
@@ -347,7 +350,7 @@ kbd+kbd{margin-left:4px}
       <button class="btn big" data-act="files" data-i18n="chooseFiles"></button>
     </div>
   </main>
-  <footer><span data-i18n="filesStay"></span><span data-i18n="formats"></span></footer>
+  <footer><span data-i18n="filesStay"></span><a class="link install" href="install.html" target="_blank" data-i18n="installApp" hidden></a><span data-i18n="formats"></span></footer>
 </div>
 
 <!-- Movie list -->
@@ -361,6 +364,7 @@ kbd+kbd{margin-left:4px}
     <div><h1 id="list-title" tabindex="-1"></h1><p id="list-sub"></p><button class="btn big primary" id="open-all" hidden data-i18n="allowAll"></button></div>
     <div id="folders"></div>
   </main>
+  <footer class="install" hidden><a class="link" href="install.html" target="_blank" data-i18n="installApp"></a></footer>
 </div>
 
 <!-- Player -->
@@ -597,6 +601,7 @@ const LOCALES = {
     chooseFiles: 'Choose files',
     filesStay: 'Files stay on your computer. Nothing is uploaded.',
     formats: 'MP4 or MKV video, SRT subtitles',
+    installApp: 'Install as an app',
     pickFiles: 'Choose movies and subtitles',
     pickFolder: 'Choose a folder',
     pickSubs: 'Choose subtitles',
@@ -609,7 +614,8 @@ const LOCALES = {
     yourFolders: 'Your folders',
     paired: { one: '{n} has matching subtitles.', other: '{n} have matching subtitles.' },
     pairedNone: 'None have matching subtitles.',
-    foldersLocked: 'Allow access to see your movies. Your browser asks again each time the page was closed.',
+    foldersLocked: 'Allow access to see your movies. Takarir is open from a file on your computer, so your browser asks again each time. On the website, it can remember your choice.',
+    foldersLockedWeb: "Allow access to see your movies. If your browser offers “Allow on every visit”, choose it and you won't be asked again.",
     foldersEmpty: 'No movies in these folders right now.',
     singleFiles: 'Single files',
     quoted: '“{name}”',
@@ -899,6 +905,7 @@ const LOCALES = {
     chooseFiles: 'Pilih file',
     filesStay: 'File tetap di komputer ini. Tidak ada yang diunggah.',
     formats: 'Video MP4 atau MKV, subtitle SRT',
+    installApp: 'Install sebagai aplikasi',
     pickFiles: 'Pilih film dan subtitle',
     pickFolder: 'Pilih folder',
     pickSubs: 'Pilih subtitle',
@@ -911,7 +918,8 @@ const LOCALES = {
     yourFolders: 'Folder tersimpan',
     paired: '{n} film sudah punya subtitle yang cocok.',
     pairedNone: 'Belum ada film yang punya subtitle yang cocok.',
-    foldersLocked: 'Beri izin akses untuk melihat film. Browser meminta izin lagi setelah halaman ini ditutup.',
+    foldersLocked: 'Beri izin akses untuk melihat film. Takarir dibuka dari file di komputer, jadi browser selalu meminta izin lagi. Di versi situs, izinnya bisa diingat.',
+    foldersLockedWeb: 'Beri izin akses untuk melihat film. Kalau browser menawarkan “Izinkan pada setiap kunjungan” (Allow on every visit), pilih itu agar tidak ditanya lagi.',
     foldersEmpty: 'Saat ini tidak ada film di folder-folder ini.',
     singleFiles: 'File satuan',
     quoted: '“{name}”',
@@ -2117,6 +2125,9 @@ on(window, 'drop', async e => {
 /* ================================================================
    Views
    ================================================================ */
+// Browsers can only remember folder access for a website, and only a website can be installed as an app.
+const onWebsite = /^https?:$/.test(location.protocol);
+for (const el of $$('.install')) el.hidden = !(onWebsite && 'onbeforeinstallprompt' in window);
 const toastEl = $('#toast');
 let toastTimer = 0, paintToast = () => {};
 function toast(msg, isError, action) {
@@ -2157,7 +2168,7 @@ function paintList() {
   const paired = movies.filter(m => m.tracks.length).length, locked = folders.filter(f => f.state === 'locked');
   $('#list-title').textContent = movies.length ? tr('moviesFound', { n: movies.length }) : tr('yourFolders');
   $('#list-sub').textContent = movies.length ? (paired ? tr('paired', { n: paired }) : tr('pairedNone'))
-    : locked.length ? tr('foldersLocked') : tr('foldersEmpty');
+    : locked.length ? tr(onWebsite ? 'foldersLockedWeb' : 'foldersLocked') : tr('foldersEmpty');
   $('#open-all').hidden = locked.length < 2;
 
   // The movie you watched last is shown large, and its folder comes first.

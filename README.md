@@ -1,4 +1,4 @@
-# Takarir
+<p align="center"><a href="https://thaariqnst.github.io/takarir/"><img src="screenshots/header.png" alt="Takarir" width="100%"></a></p>
 
 [Bahasa Indonesia](README.id.md)
 
@@ -15,7 +15,11 @@ A video player for local MP4 and MKV movies. It shows separate SRT subtitles and
 1. Open [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) in Chrome on a computer.
 2. Drop in a movie and its subtitles, or a whole folder.
 
-### Use it offline
+### Install it as an app
+
+Open the [install page](https://thaariqnst.github.io/takarir/install.html) in Chrome and choose **Install**. Takarir gets its own window and icon, works without internet, and updates itself when you are online.
+
+### Use the file only
 
 1. Download **Source code (zip)** from the [latest release](../../releases/latest) and unzip it.
 2. Open `takarir.html`. The whole player is in that one file.
@@ -63,7 +67,7 @@ Your movies and subtitles stay on your computer and are never uploaded, on the w
 - Works best with H.264 video and AAC audio. Other formats, such as HEVC, depend on your browser and computer.
 - MKV files with Dolby Digital (AC-3, E-AC-3), TrueHD, or DTS audio play without sound in Chrome. Takarir tells you when that happens.
 - Subtitles inside MKV files work in the ASS, SSA, SRT, and WebVTT formats. Animation and fonts packed in the file are not used. Picture subtitles (PGS, VobSub) are not supported.
-- Chrome may ask for access to your folders again after you close the page.
+- After you close the page, Chrome asks for access to your folders again. On the website and in the installed app, choose **Allow on every visit** when Chrome offers it. The downloaded file can't keep that access, because Chrome only remembers it for websites.
 - Progress and settings are saved in the browser. Clearing its site data removes them.
 
 ## Add a language

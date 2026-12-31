@@ -1,4 +1,4 @@
-# Takarir
+<p align="center"><a href="https://thaariqnst.github.io/takarir/"><img src="screenshots/header.png" alt="Takarir" width="100%"></a></p>
 
 [English](README.md)
 
@@ -13,7 +13,11 @@ Pemutar video untuk film MP4 dan MKV di komputer dengan file subtitle SRT terpis
 1. Buka [thaariqnst.github.io/takarir](https://thaariqnst.github.io/takarir/) di Chrome di komputer.
 2. Taruh film dan subtitle-nya, atau satu folder sekaligus.
 
-### Pakai tanpa internet
+### Install sebagai aplikasi
+
+Buka [halaman install](https://thaariqnst.github.io/takarir/install.html) di Chrome, lalu pilih **Install**. Takarir punya jendela dan ikon sendiri, bisa dipakai tanpa internet, dan diperbarui otomatis saat online.
+
+### Pakai filenya saja
 
 1. Unduh **Source code (zip)** dari [rilis terbaru](../../releases/latest), lalu ekstrak.
 2. Buka `takarir.html`. Seluruh pemutarnya ada di satu file itu.
@@ -59,7 +63,7 @@ Film dan subtitle tetap di komputermu dan tidak pernah diunggah, termasuk saat m
 - Paling cocok untuk video H.264 dengan audio AAC. Format lain seperti HEVC tergantung browser dan komputer.
 - File MKV dengan audio Dolby Digital (AC-3, E-AC-3), TrueHD, atau DTS diputar tanpa suara di Chrome. Takarir memberi tahu kalau ini terjadi.
 - Subtitle di dalam MKV didukung untuk format ASS, SSA, SRT, dan WebVTT. Animasi dan font bawaan file tidak dipakai. Subtitle berupa gambar (PGS, VobSub) tidak didukung.
-- Chrome bisa meminta izin akses folder lagi setelah halaman ditutup.
+- Setelah halaman ditutup, Chrome meminta izin akses folder lagi. Di situs dan aplikasi yang di-install, pilih **Izinkan pada setiap kunjungan** (Allow on every visit) saat Chrome menawarkannya. File unduhan tidak bisa menyimpan izin itu, karena Chrome hanya mengingatnya untuk situs web.
 - Posisi film dan pengaturan disimpan di browser. Menghapus data situs di browser juga menghapusnya.
 
 ## Menambah bahasa

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Installing needs two files from this website, which the player's own security policy blocks. That is why this is a separate page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121315">
+<title>Install Takarir</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231A1C1F'/%3E%3Crect x='5' y='15' width='14' height='3' rx='1.5' fill='%23F5CF4A'/%3E%3C/svg%3E">
+<link rel="manifest" href="takarir.webmanifest">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 24px;background:#121315;color:#F1F1EF;font:16px/1.5 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:480px;display:flex;flex-direction:column;gap:24px}
+.mark{display:block;width:72px;height:72px}
+h1{margin:0;font-size:36px;line-height:1.15;font-weight:600;letter-spacing:-.015em}
+p,ul{margin:0}
+ul{padding:0 0 0 20px;display:flex;flex-direction:column;gap:8px;color:#D0D2D5}
+li::marker{color:#F5CF4A}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+button{min-height:48px;padding:0 24px;border:0;border-radius:10px;background:#F5CF4A;color:#17150B;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+button:hover{background:#FFE07A}
+a{color:#B4B6BA;text-underline-offset:3px}
+a:hover{color:#F1F1EF}
+#note{color:#B4B6BA}
+:focus{outline:none}
+:focus-visible{outline:2px solid #F5CF4A;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#33363B"/><rect x="5" y="15" width="14" height="3" rx="1.5" fill="#F5CF4A"/></svg>
+  <h1 data-text="title"></h1>
+  <ul><li data-text="own"></li><li data-text="offline"></li><li data-text="stay"></li></ul>
+  <p id="note" role="status"></p>
+  <div class="row"><button id="install" hidden data-text="install"></button><a href="takarir.html" data-text="open"></a></div>
+</main>
+<script>
+'use strict';
+const TEXTS = {
+  en: {
+    title: 'Install Takarir',
+    own: 'Opens in its own window, with its own icon.',
+    offline: 'Works without internet, and updates itself when you are online.',
+    stay: 'Your movies stay on your computer. Your folders and progress from this website stay too.',
+    install: 'Install',
+    open: 'Open Takarir in the browser',
+    ready: 'When you open your folders and the browser offers “Allow on every visit”, choose it and you won\'t be asked again.',
+    byHand: 'If Takarir is not installed yet, open the ⋮ menu in Chrome, then choose Cast, save, and share, and Install page as app.',
+    done: 'Installed. You can now open Takarir from your apps and close this page.',
+    fromFile: 'Takarir can only be installed from its website. The file on your computer already works without internet.'
+  },
+  id: {
+    title: 'Install Takarir',
+    own: 'Terbuka di jendela sendiri, dengan ikon sendiri.',
+    offline: 'Bisa dipakai tanpa internet, dan diperbarui otomatis saat online.',
+    stay: 'Film tetap di komputermu. Folder dan posisi film dari situs ini juga tetap ada.',
+    install: 'Install',
+    open: 'Buka Takarir di browser',
+    ready: 'Saat membuka folder dan browser menawarkan “Izinkan pada setiap kunjungan” (Allow on every visit), pilih itu agar tidak ditanya lagi.',
+    byHand: 'Kalau Takarir belum terpasang, buka menu ⋮ di Chrome, lalu pilih Transmisikan, simpan, dan bagikan, kemudian Instal halaman sebagai aplikasi.',
+    done: 'Sudah terpasang. Takarir bisa dibuka dari daftar aplikasimu, dan halaman ini boleh ditutup.',
+    fromFile: 'Takarir hanya bisa di-install dari situsnya. File di komputermu sudah bisa dipakai tanpa internet.'
+  }
+};
+// The language chosen in Takarir, else the browser's.
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem('takarir:language')); } catch { /* blocked */ }
+const lang = [saved, ...navigator.languages.map(l => l.toLowerCase().split('-')[0])].find(l => typeof l === 'string' && Object.hasOwn(TEXTS, l)) || 'en';
+const text = TEXTS[lang], button = document.querySelector('#install'), note = document.querySelector('#note');
+document.documentElement.lang = lang;
+document.title = text.title;
+for (const el of document.querySelectorAll('[data-text]')) el.textContent = text[el.dataset.text];
+
+let offer = null, installed = false;
+if (!/^https?:$/.test(location.protocol)) note.textContent = text.fromFile;
+else {
+  navigator.serviceWorker?.register('sw.js').catch(() => { /* installing still works, only not offline */ });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; button.hidden = false; note.textContent = text.ready; });
+  addEventListener('appinstalled', () => { installed = true; button.hidden = true; note.textContent = text.done; });
+  // Chrome makes no offer when Takarir is already installed, and other browsers never do.
+  setTimeout(() => { if (!offer && !installed) note.textContent = text.byHand; }, 2500);
+}
+button.onclick = async () => {
+  if (!offer) return;
+  const asked = offer;
+  offer = null;   // an offer can be used once; Chrome makes a new one after Cancel
+  button.hidden = true;
+  await asked.prompt();
+  const { outcome } = await asked.userChoice;
+  if (outcome !== 'accepted' && !offer && !installed) note.textContent = text.byHand;
+};
+</script>
+</body>
+</html>
