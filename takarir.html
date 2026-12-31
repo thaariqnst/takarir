@@ -104,6 +104,9 @@ svg{display:block;width:24px;height:24px;flex:none}
 #stage{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:var(--video);user-select:none;-webkit-user-select:none}
 #video{position:absolute;left:0;top:0;background:var(--video)}
 #subs{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:.12em;padding:0 24px;pointer-events:none;transition:bottom .16s ease-out}
+#tops{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:.12em;padding:0 24px;pointer-events:none;transition:top .16s ease-out}
+#signs{position:absolute;overflow:hidden;pointer-events:none}
+.sign{position:absolute;width:max-content;white-space:pre-wrap;line-height:1.15}
 .cue{max-width:96%;padding:.12em .41em;line-height:1.35;font-weight:500;text-align:center;white-space:pre-wrap;text-wrap:balance}
 .cue b{font-weight:800}
 .bar{position:absolute;left:0;right:0;transition:opacity .2s;z-index:2}
@@ -364,6 +367,8 @@ kbd+kbd{margin-left:4px}
 <div id="player" hidden>
   <div id="stage">
     <video id="video" playsinline preload="auto"></video>
+    <div id="signs"></div>
+    <div id="tops"></div>
     <div id="subs"></div>
     <div id="fail" role="alert" hidden><div><h2 id="fail-title"></h2><p id="fail-text"></p><p id="fail-tip"></p><button class="btn big primary" id="fail-back" data-i18n="failBack"></button></div></div>
     <button id="big-play" data-i18n-aria-label="play" hidden><svg aria-hidden="true"><use href="#i-play"/></svg></button>
@@ -526,7 +531,7 @@ kbd+kbd{margin-left:4px}
   </ul>
 </dialog>
 
-<input type="file" id="in-files" accept=".mp4,.m4v,.mov,.webm,.srt" multiple hidden data-i18n-aria-label="pickFiles">
+<input type="file" id="in-files" accept=".mp4,.m4v,.mov,.webm,.mkv,.srt" multiple hidden data-i18n-aria-label="pickFiles">
 <input type="file" id="in-folder" webkitdirectory multiple hidden data-i18n-aria-label="pickFolder">
 <input type="file" id="in-subs" accept=".srt" multiple hidden data-i18n-aria-label="pickSubs">
 
@@ -591,7 +596,7 @@ const LOCALES = {
     chooseFolder: 'Choose folder',
     chooseFiles: 'Choose files',
     filesStay: 'Files stay on your computer. Nothing is uploaded.',
-    formats: 'MP4 video, SRT subtitles',
+    formats: 'MP4 or MKV video, SRT subtitles',
     pickFiles: 'Choose movies and subtitles',
     pickFolder: 'Choose a folder',
     pickSubs: 'Choose subtitles',
@@ -643,10 +648,10 @@ const LOCALES = {
     unmatchedMany: { other: "{n} subtitles didn't match by name. Add them from the CC menu." },
     noMovieOne: "{name} doesn't match a movie by name. Drop the file on the right movie.",
     noMovieMany: { other: "{n} subtitles don't match a movie by name. Drop the file on the right movie." },
-    cantPlay: "Takarir can't play {type} files. Use an MP4 instead.",
-    noMovies: 'No movies found. Takarir plays MP4 files with SRT subtitles.',
-    noMoviesIn: 'No movies found in “{name}”. Takarir plays MP4 files with SRT subtitles.',
-    subsReady: { one: '{n} subtitle ready. Now add the movie (MP4).', other: '{n} subtitles ready. Now add the movie (MP4).' },
+    cantPlay: "Takarir can't play {type} files. Use an MP4 or MKV instead.",
+    noMovies: 'No movies found. Takarir plays MP4 and MKV files with SRT subtitles.',
+    noMoviesIn: 'No movies found in “{name}”. Takarir plays MP4 and MKV files with SRT subtitles.',
+    subsReady: { one: '{n} subtitle ready. Now add the movie (MP4 or MKV).', other: '{n} subtitles ready. Now add the movie (MP4 or MKV).' },
     subsAdded: { one: 'Added {n} subtitle.', other: 'Added {n} subtitles.' },
     folderRemoved: '“{name}” removed from this list. Nothing on your computer was deleted.',
     undo: 'Undo',
@@ -657,6 +662,7 @@ const LOCALES = {
     fileAddedTo: '{name} added to {movie}.',
     subTooLarge: '{name} is too large to be a subtitle file.',
     subUnreadable: "Couldn't read {name}. It may have been moved or deleted.",
+    innerUnreadable: "Couldn't read the {name} subtitles inside this file.",
     subEmpty: 'No subtitles found in {name}. Check that it is a valid SRT file.',
     folderUnreadable: "Couldn't read that folder. Try Choose files instead.",
     dropUnreadable: "Couldn't read that folder. Try Choose folder or Choose files instead.",
@@ -703,6 +709,8 @@ const LOCALES = {
     fullscreenBlocked: 'Fullscreen is blocked by the browser.',
     dropHint: 'Drop to add subtitles',
     silentMovie: "This movie will play without sound. Its audio is {codec}, which this browser can't decode.",
+    readingInner: 'Reading the subtitles inside this file…',
+    innerPictures: "The subtitles inside this file are in a format Takarir can't show, such as pictures. Add an SRT file instead.",
     boostUnavailable: "Dialogue boost isn't available right now. The movie plays with its normal sound.",
 
     // Movies that cannot be played
@@ -717,7 +725,7 @@ const LOCALES = {
     failDamaged: "The video is H.264, but the file is damaged, incomplete, or uses a profile this browser can't decode.",
     failDamagedTip: 'If you just downloaded it, check that the download finished. Converting it again to standard H.264 can also help.',
     failNoVideo: 'No video that this browser understands was found in the file. It may be damaged or incomplete.',
-    failNoVideoTip: 'Takarir plays MP4 files with H.264 video and AAC audio.',
+    failNoVideoTip: 'Takarir plays MP4 and MKV files with H.264 video and AAC audio.',
 
     // On-screen indicator
     volumeNow: 'Volume {n}%',
@@ -827,6 +835,7 @@ const LOCALES = {
     clearSearchKey: 'Clear search (Esc)',
     lines: { one: '{n} line', other: '{n} lines' },
     noLines: 'No lines found',
+    onlySigns: 'These subtitles only have titles and signs, which are shown in the picture.',
     allHidden: 'Every line in this file is hidden. See Subtitle style.',
     toCurrent: 'Back to current line',
     lineAt: '“{line}” now appears at {time}.',
@@ -889,7 +898,7 @@ const LOCALES = {
     chooseFolder: 'Pilih folder',
     chooseFiles: 'Pilih file',
     filesStay: 'File tetap di komputer ini. Tidak ada yang diunggah.',
-    formats: 'Video MP4, subtitle SRT',
+    formats: 'Video MP4 atau MKV, subtitle SRT',
     pickFiles: 'Pilih film dan subtitle',
     pickFolder: 'Pilih folder',
     pickSubs: 'Pilih subtitle',
@@ -941,10 +950,10 @@ const LOCALES = {
     unmatchedMany: 'Nama {n} subtitle tidak cocok dengan film. Tambahkan dari menu CC.',
     noMovieOne: 'Nama {name} tidak cocok dengan film mana pun. Taruh file di film yang sesuai.',
     noMovieMany: 'Nama {n} subtitle tidak cocok dengan film mana pun. Taruh file di film yang sesuai.',
-    cantPlay: 'Takarir tidak bisa memutar file {type}. Pakai file MP4.',
-    noMovies: 'Film tidak ditemukan. Takarir memutar file MP4 dengan subtitle SRT.',
-    noMoviesIn: 'Film tidak ditemukan di “{name}”. Takarir memutar file MP4 dengan subtitle SRT.',
-    subsReady: '{n} subtitle siap. Sekarang tambahkan filmnya (MP4).',
+    cantPlay: 'Takarir tidak bisa memutar file {type}. Pakai file MP4 atau MKV.',
+    noMovies: 'Film tidak ditemukan. Takarir memutar file MP4 dan MKV dengan subtitle SRT.',
+    noMoviesIn: 'Film tidak ditemukan di “{name}”. Takarir memutar file MP4 dan MKV dengan subtitle SRT.',
+    subsReady: '{n} subtitle siap. Sekarang tambahkan filmnya (MP4 atau MKV).',
     subsAdded: '{n} subtitle ditambahkan.',
     folderRemoved: '“{name}” dihapus dari daftar ini. File di komputer tidak dihapus.',
     undo: 'Urungkan',
@@ -955,6 +964,7 @@ const LOCALES = {
     fileAddedTo: '{name} ditambahkan ke {movie}.',
     subTooLarge: '{name} terlalu besar untuk file subtitle.',
     subUnreadable: '{name} tidak bisa dibaca. Mungkin sudah dipindahkan atau dihapus.',
+    innerUnreadable: 'Subtitle {name} di dalam file ini tidak bisa dibaca.',
     subEmpty: 'Tidak ada subtitle di {name}. Pastikan file SRT-nya valid.',
     folderUnreadable: 'Folder itu tidak bisa dibaca. Coba Pilih file.',
     dropUnreadable: 'Folder itu tidak bisa dibaca. Coba Pilih folder atau Pilih file.',
@@ -1001,6 +1011,8 @@ const LOCALES = {
     fullscreenBlocked: 'Browser memblokir layar penuh.',
     dropHint: 'Lepaskan untuk menambah subtitle',
     silentMovie: 'Film ini diputar tanpa suara. Audionya {codec}, yang tidak didukung browser ini.',
+    readingInner: 'Membaca subtitle di dalam file ini…',
+    innerPictures: 'Subtitle di dalam file ini memakai format yang tidak bisa ditampilkan Takarir, misalnya gambar. Tambahkan file SRT.',
     boostUnavailable: 'Penguat dialog sedang tidak tersedia. Film diputar dengan suara biasa.',
 
     // Movies that cannot be played
@@ -1015,7 +1027,7 @@ const LOCALES = {
     failDamaged: 'Videonya H.264, tetapi filenya rusak, tidak lengkap, atau memakai profil yang tidak didukung browser ini.',
     failDamagedTip: 'Kalau baru diunduh, pastikan unduhannya sudah selesai. Mengonversinya lagi ke H.264 standar juga bisa membantu.',
     failNoVideo: 'Tidak ada video yang dikenali browser ini di dalam file. Mungkin filenya rusak atau tidak lengkap.',
-    failNoVideoTip: 'Takarir memutar file MP4 dengan video H.264 dan audio AAC.',
+    failNoVideoTip: 'Takarir memutar file MP4 dan MKV dengan video H.264 dan audio AAC.',
 
     // On-screen indicator
     volumeNow: 'Volume {n}%',
@@ -1125,6 +1137,7 @@ const LOCALES = {
     clearSearchKey: 'Kosongkan pencarian (Esc)',
     lines: '{n} dialog',
     noLines: 'Dialog tidak ditemukan',
+    onlySigns: 'Subtitle ini hanya berisi judul dan tulisan, yang tampil di gambar.',
     allHidden: 'Semua dialog di file ini disembunyikan. Lihat Gaya subtitle.',
     toCurrent: 'Ke dialog sekarang',
     lineAt: '“{line}” sekarang muncul di {time}.',
@@ -1304,13 +1317,14 @@ function parseSRT(text) {
     const runs = parseMarkup(body.map(l => l.trim()).filter(Boolean).join('\n'));
     const plain = runs.map(r => r.text).join('').trim();
     if (!plain) return;
-    if (end <= start) end = start + clamp(plain.length * 0.06, 1.2, 6);
+    if (end <= start) end = start + readingTime(plain);
     cues.push({ start, end, runs, plain });
   });
   cues.sort((a, b) => a.start - b.start);
   return cues;
 }
 
+const readingTime = plain => clamp(plain.length * 0.06, 1.2, 6);   // for lines without a usable end
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: '\u00A0' };
 // Only <i>, <b>, <u> mean something. <font> is dropped; everything else stays visible as plain text.
 function parseMarkup(src) {
@@ -1330,6 +1344,106 @@ function parseMarkup(src) {
   }
   push(src.slice(at));
   return runs;
+}
+/* ---- ASS, the format inside most anime files ----
+   Dialogue takes your own subtitle style. Titles and signs keep their place, size, and color in the picture.
+   Animation, blur, clipping, and drawings are left out. */
+const assColor = s => { const m = /&?H?([0-9a-f]{1,8})/i.exec(s || ''); const n = m ? parseInt(m[1], 16) : 0; return { rgb: [n & 255, n >> 8 & 255, n >> 16 & 255], a: n >>> 24 }; };
+function parseASS(head, events) {
+  const res = {}, styles = new Map(); let fields = [], old = false;
+  for (const line of head.split(/\r\n?|\n/)) {
+    let m;
+    if (/^\s*\[/.test(line)) { old = /v4 styles/i.test(line); fields = []; }
+    else if ((m = /^\s*PlayRes([XY])\s*:\s*(\d+)/i.exec(line))) res[m[1].toUpperCase()] = +m[2];
+    else if ((m = /^\s*Format\s*:(.*)/i.exec(line))) fields = m[1].split(',').map(x => x.trim().toLowerCase());
+    else if ((m = /^\s*Style\s*:(.*)/i.exec(line)) && fields.length) {
+      const f = Object.fromEntries(m[1].split(',').map((x, i) => [fields[i], x.trim()])), n = (k, d = 0) => Number.isFinite(parseFloat(f[k])) ? parseFloat(f[k]) : d;
+      let an = n('alignment', 2);
+      if (old) an = (an & 4 ? 6 : an & 8 ? 3 : 0) + (an & 3 || 2);
+      styles.set((f.name || '').replace(/^\*+/, ''), { font: (f.fontname || '').replace(/^@/, ''), fs: n('fontsize', 20), color: assColor(f.primarycolour), line: assColor(old ? f.backcolour : f.outlinecolour),
+        b: n('bold') !== 0, i: n('italic') !== 0, u: n('underline') !== 0, sx: n('scalex', 100), sy: n('scaley', 100), turn: n('angle'), box: n('borderstyle', 1) === 3, bord: n('outline', 2), an: clamp(an, 1, 9), l: n('marginl'), r: n('marginr'), v: n('marginv') });
+    }
+  }
+  const X = res.X || (res.Y ? res.Y * 4 / 3 : 384), Y = res.Y || (res.X ? res.X * 3 / 4 : 288);
+  const plainStyle = { font: '', fs: 20, color: assColor('FFFFFF'), line: assColor('0'), b: false, i: false, u: false, sx: 100, sy: 100, turn: 0, box: false, bord: 2, an: 2, l: 10, r: 10, v: 10 };
+  const styleOf = name => styles.get(name.replace(/^\*+/, '')) || styles.get('Default') || styles.values().next().value || plainStyle;
+
+  const list = [], used = new Map();
+  for (const e of events) {
+    const m = /^(\d*),(-?\d*),([^,]*),[^,]*,(\d*),(\d*),(\d*),[^,]*,(.*)$/s.exec(e.text);
+    if (!m) continue;
+    const st = styleOf(m[3]), x = readASSText(m[7], st, styleOf);
+    if (!x.plain) continue;
+    list.push({ ...x, start: e.start, end: e.end > e.start ? e.end : e.start + readingTime(x.plain), order: +m[1], layer: +m[2], st, l: +m[4] || st.l, r: +m[5] || st.r, v: +m[6] || st.v });
+    if (!x.pos) used.set(st, (used.get(st) || 0) + 1);
+  }
+  const main = [...used].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const all = [], signs = [], total = list.length;
+  for (const c of list.sort((a, b) => a.start - b.start || a.order - b.order)) {
+    const an = c.an, row = Math.ceil(an / 3), other = c.st !== main && (c.st.font !== main?.font || c.st.fs < main.fs * 0.7);
+    // Text with its own place is a sign. So is text in another font that is off-center or rare, like an episode title.
+    if (c.pos || row === 2 || (other && ((an !== 2 && an !== 8) || used.get(c.st) < total * 0.05))) {
+      const col = (an - 1) % 3, x = c.pos ? c.pos[0] : col === 0 ? c.l : col === 2 ? X - c.r : (c.l + X - c.r) / 2, y = c.pos ? c.pos[1] : row === 1 ? Y - c.v : row === 3 ? c.v : Y / 2;
+      signs.push({ ...c, x: x / X * 100, y: y / Y * 100, ax: col * 50, ay: (3 - row) * 50, wide: c.pos ? 0 : (X - c.l - c.r) / X * 100, resY: Y });
+    } else if (!all.some((o, i) => i > all.length - 6 && o.plain === c.plain && o.start === c.start && o.end === c.end))
+      all.push({ start: c.start, end: c.end, runs: c.runs.map(({ text, b, i, u }) => ({ text, b, i, u })), plain: c.plain, top: row === 3 });
+  }
+  // Signs are often stacked copies for glow and outline. One is enough: the most visible, then the highest.
+  const best = [], open = new Map();
+  for (const s of signs) {
+    const key = `${s.plain}|${Math.round(s.x * 2)}|${Math.round(s.y * 2)}`, o = open.get(key);
+    if (o !== undefined && best[o].end > s.start + 0.001) { const p = best[o]; if (s.seen > p.seen || (s.seen === p.seen && s.layer >= p.layer)) best[o] = { ...s, start: Math.min(p.start, s.start), end: Math.max(p.end, s.end) }; else p.end = Math.max(p.end, s.end); }
+    else { open.set(key, best.length); best.push(s); }
+  }
+  return { all, signs: best.filter(s => s.seen > 0) };
+}
+const ASS_TAG = /\\(fn|fscx|fscy|fsp|fs|frx|fry|frz|fr|fade|fad|fax|fay|fe|i?clip|[1-4]c|c|[1-4]a|alpha|an|a|blur|be|[xy]?bord|b|i|u|[xy]?shad|s|pos|move|org|pbo|p|q|r|k[fot]?|K)(\([^)]*\)?|[^\\]*)/g;
+function readASSText(src, st, styleOf) {
+  const s = { b: st.b, i: st.i, u: st.u, fs: st.fs, color: st.color.rgb, a: st.color.a }, out = { runs: [], an: 0, pos: null, font: st.font, turn: st.turn, sx: st.sx, sy: st.sy, bord: st.bord, line: st.line.rgb, lineA: st.line.a, seen: 0 };
+  let drawing = false, all = 0, seen = 0;
+  const push = t => {
+    if (!t || drawing) return;
+    t = t.replace(/ *\\N */g, '\n').replace(/\s*\\n\s*/g, ' ').replace(/\\h/g, '\u00A0');
+    out.runs.push({ text: t, ...s });
+    const n = t.trim().length; all += n; if (s.a < 0xC0) seen += n;
+  };
+  let at = 0;
+  for (const m of src.matchAll(/\{([^}]*)\}/g)) {
+    push(src.slice(at, m.index)); at = m.index + m[0].length;
+    for (const [, tag, raw] of m[1].replace(/\\t\((?:[^()]|\([^()]*\))*\)?/g, '').matchAll(ASS_TAG)) {
+      const v = raw.trim(), n = parseFloat(v), has = Number.isFinite(n), nums = v.startsWith('(') ? v.replace(/[()]/g, '').split(',').map(Number) : [];
+      switch (tag) {
+        case 'b': s.b = has ? n !== 0 && n !== 400 : st.b; break;
+        case 'i': s.i = has ? n !== 0 : st.i; break;
+        case 'u': s.u = has ? n !== 0 : st.u; break;
+        case 'fs': s.fs = has ? /^[+-]/.test(v) ? s.fs * (1 + n / 10) : n || st.fs : st.fs; break;
+        case 'fn': if (v) out.font = v.replace(/^@/, ''); break;
+        case 'c': case '1c': s.color = v ? assColor(v).rgb : st.color.rgb; break;
+        case 'alpha': out.lineA = v ? assColor(v).rgb[0] : st.line.a;   // falls through
+        case '1a': s.a = v ? assColor(v).rgb[0] : st.color.a; break;
+        case '3c': if (v) out.line = assColor(v).rgb; break;
+        case '3a': out.lineA = v ? assColor(v).rgb[0] : st.line.a; break;
+        case 'bord': out.bord = has ? n : st.bord; break;
+        case 'fscx': out.sx = has ? n : st.sx; break;
+        case 'fscy': out.sy = has ? n : st.sy; break;
+        case 'frz': case 'fr': out.turn = has ? n : st.turn; break;
+        case 'an': if (!out.an && n >= 1 && n <= 9) out.an = n; break;
+        case 'a': if (!out.an && has) out.an = (n & 4 ? 6 : n & 8 ? 3 : 0) + (n & 3 || 2); break;
+        case 'pos': case 'move': if (!out.pos && nums.length > 1 && nums.slice(0, 2).every(Number.isFinite)) out.pos = nums.slice(0, 2); break;
+        case 'p': drawing = n > 0; break;
+        case 'r': { const o = v && styleOf(v) || st; Object.assign(s, { b: o.b, i: o.i, u: o.u, fs: o.fs, color: o.color.rgb, a: o.color.a }); }
+      }
+    }
+  }
+  push(src.slice(at));
+  const { runs } = out;           // no empty lines at the edges
+  while (runs.length && !(runs[0].text = runs[0].text.trimStart())) runs.shift();
+  while (runs.length && !(runs.at(-1).text = runs.at(-1).text.trimEnd())) runs.pop();
+  out.an ||= st.an;
+  out.fs0 = runs[0]?.fs || st.fs || 20;
+  out.plain = runs.map(x => x.text).join('').trim();
+  out.seen = all ? seen / all : 0;
+  return out;
 }
 /* ---- Hiding sound descriptions and ads ----
    Works on copies: the parsed lines and their times stay as they are, so switching off brings everything back. */
@@ -1397,7 +1511,7 @@ function visibleCues(all) {
     const runs = prefs.hideSounds ? hideSounds(c.runs) : c.runs;
     if (runs === c.runs) { out.push({ ...c }); continue; }
     const plain = runs.map(r => r.text).join('').trim();
-    if (plain) out.push({ start: c.start, end: c.end, runs, plain });
+    if (plain) out.push({ ...c, runs, plain });
   }
   return setMaxEnds(out);
 }
@@ -1432,7 +1546,7 @@ function decode(bytes, enc) {
 /* ================================================================
    File names and languages
    ================================================================ */
-const VIDEO_EXT = /\.(mp4|m4v|mov|webm)$/i, SUB_EXT = /\.srt$/i, OTHER_VIDEO = /\.(mkv|avi|wmv|flv|ts|m2ts|mpg|mpeg)$/i;
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv)$/i, SUB_EXT = /\.srt$/i, OTHER_VIDEO = /\.(avi|wmv|flv|ts|m2ts|mpg|mpeg)$/i;
 const LANGS = new Map();
 `en eng english|id ind indonesian indonesia bahasa|ms may msa malay|jv jav javanese|su sun sundanese|ar ara arabic|bg bul bulgarian|bn ben bengali
 |ca cat catalan|cs cze ces czech|da dan danish|de ger deu german deutsch|el gre ell greek|es spa spanish espanol|et est estonian|eu baq eus basque
@@ -1447,7 +1561,12 @@ const langName = (code, lang) => {
   try { return new Intl.DisplayNames([lang, 'en'], { type: 'language' }).of(code) || code; } catch { return code.toUpperCase(); }
 };
 function trackLabel(t, lang = locale) {
-  const name = t.lang && langName(t.lang, lang), details = listOf(t.flags.map(f => f === 'Forced' ? tr('forced', {}, lang) : f), lang);
+  const flags = t.flags.map(f => f === 'Forced' ? tr('forced', {}, lang) : f);
+  if (t.inner) {                  // named by its title when the language alone does not tell it apart
+    const like = t.movie.tracks.filter(x => x !== t && x.lang === t.lang && `${x.flags}` === `${t.flags}`);
+    if (t.partial || like.length) flags.push(like.some(x => x.inner && x.name === t.name) ? `${t.name} #${t.inner.no}` : t.name);
+  }
+  const name = t.lang && langName(t.lang, lang), details = listOf(flags, lang);
   const label = name && details ? tr('trackLabel', { language: name, details }, lang) : name || details || t.name;
   return t.twin > 1 ? tr('trackTwin', { track: label, n: t.twin }, lang) : label;
 }
@@ -1455,7 +1574,7 @@ const baseName = n => n.replace(/\.[^.]+$/, '').normalize('NFC').toLowerCase().t
 
 // Reads what is left of a subtitle name after the movie name: ".en", ".pt-BR.forced", "_indonesian". Null = not a match.
 function readSuffix(rest) {
-  rest = rest.replace(/^\.(mp4|m4v|mov|webm)(?=\.|$)/, '');
+  rest = rest.replace(/^\.(mp4|m4v|mov|webm|mkv)(?=\.|$)/, '');
   if (!rest) return { lang: null, flags: [] };
   if (!/^[.\-_ [(]/.test(rest)) return null;
   let lang = null; const flags = [];
@@ -1512,12 +1631,14 @@ function addTrack(m, file, info, folder = '') {
   const key = `${file.name}|${file.size}`;
   let t = m.tracks.find(x => x.key === key);
   if (t) { t.file = file; t.all = t.cues = null; t.bytes = null; return t; }
-  info = info || guessLabel(file.name);
-  const saved = m.rec.subs[key], adj = blankAdj();
+  const { lang, flags } = info || guessLabel(file.name);
+  return newTrack(m, { key, file, folder, name: file.name, lang, flags, forced: flags.includes('Forced'), kind: lang || flags.length ? `${lang}/${flags}` : file.name });
+}
+function newTrack(m, t) {
+  const saved = m.rec.subs[t.key], adj = blankAdj();
   if (saved) for (const k in adj) if (typeof saved[k] === typeof adj[k]) adj[k] = saved[k];
   if (!(adj.scale > 0)) adj.scale = 1;
-  const { lang, flags } = info, kind = lang || flags.length ? `${lang}/${flags}` : file.name;
-  t = { key, file, folder, name: file.name, lang, flags, forced: flags.includes('Forced'), kind, twin: m.tracks.filter(x => x.kind === kind).length + 1, adj, cues: null, undo: [], points: {},
+  t = { ...t, movie: m, twin: m.tracks.filter(x => x.kind === t.kind).length + 1, adj, cues: null, undo: [], points: {},
     get label() { return trackLabel(this); } };
   t.order = trackLabel(t, 'en');   // a fixed order, so the interface language never decides which track comes first
   m.tracks.push(t);
@@ -1525,6 +1646,33 @@ function addTrack(m, file, info, folder = '') {
   return t;
 }
 const sortTracks = m => m.tracks.sort((a, b) => a.order.localeCompare(b.order));
+// "por" and "pt-BR" to the codes used here. The title often says which Spanish or Chinese it is.
+function innerLang({ bcp, lang, title }) {
+  const [main, ...rest] = (bcp || lang).split('-'), code = LANGS.get(main.toLowerCase());
+  if (!code) return null;
+  if (code.includes('-')) return code;
+  const more = rest.filter(x => /^([a-z]{4}|[a-z]{2}|\d{3})$/i.test(x)).map(x => x.length === 4 ? x[0].toUpperCase() + x.slice(1).toLowerCase() : x.toUpperCase());
+  const by = more.length ? '' : code === 'pt' && /bra[sz]il/i.test(title) ? 'BR' : code === 'es' && /latin/i.test(title) ? '419'
+    : code === 'zh' && /simplified|简|\bchs\b/i.test(title) ? 'Hans' : code === 'zh' && /traditional|繁|\bcht\b/i.test(title) ? 'Hant' : '';
+  return [code, ...more, ...(by ? [by] : [])].join('-');
+}
+// Finds the subtitles inside an MKV. Only their names are read here; the lines follow when a track is chosen.
+function findInner(m) {
+  if (!/\.mkv$/i.test(m.file.name)) return null;
+  return m.inner ??= readCodecs(m.file).then(info => {
+    m.pictures = info.pictures > 0;
+    for (const s of info.subs || []) {
+      const key = `mkv:${s.no}`, partial = /\b(signs?|songs?|karaoke)\b/i.test(s.title) && !/\b(full|dialogues?)\b/i.test(s.title), flags = [...(s.sdh ? ['SDH'] : []), ...(s.forced ? ['Forced'] : [])];
+      if (!m.tracks.some(t => t.key === key)) newTrack(m, { key, inner: s, folder: null, name: s.title.replace(/_/g, ' ') || 'MKV', lang: innerLang(s), flags, forced: s.forced || partial, partial, kind: key, def: s.def });
+    }
+  }, () => { m.inner = null; });
+}
+async function findAllInner() {
+  const list = movies.filter(m => !m.inner && /\.mkv$/i.test(m.file.name));
+  if (!list.length) return;
+  await inBatches(list, 8, findInner);
+  if (view === 'list' && list.some(m => m.tracks.some(t => t.inner))) repaintList();
+}
 const shownTracks = m => [...m.tracks].sort((a, b) => a.label.localeCompare(b.label));
 function saveAdj(m, t) { m.rec.subs[t.key] = { ...t.adj }; saveRec(m); }
 
@@ -1560,15 +1708,17 @@ function pairSubs(subs, items, folder) {
   const videos = items.filter(x => VIDEO_EXT.test(x.file.name) || OTHER_VIDEO.test(x.file.name));
   const onlyMovie = list => {
     const ids = new Set(list.filter(x => VIDEO_EXT.test(x.file.name)).map(x => `${x.file.name}|${x.file.size}`));
-    const m = ids.size === 1 && movies.find(x => ids.has(x.id));
-    return m && list.every(x => baseName(x.file.name) === m.base) ? m : null;
+    const found = movies.filter(x => ids.has(x.id));
+    if (!found.length || !list.every(x => baseName(x.file.name) === found[0].base)) return null;
+    // The same movie side by side as MP4 and MKV: both get the subtitle.
+    return ids.size === 1 || list.every(x => x.dir === list[0].dir) ? found : null;
   };
-  const give = (m, s) => { addTrack(m, s.file, null, folder); left.splice(left.indexOf(s), 1); };
+  const give = (ms, s) => { ms.forEach(m => addTrack(m, s.file, null, folder)); left.splice(left.indexOf(s), 1); };
   const own = subs.filter(s => s.folder === folder), waiting = left.filter(s => s.folder === folder);
   if (!folder) {
     // Files opened together. Subtitles that were opened earlier join only the very first movie.
     const m = onlyMovie(videos);
-    if (m) waiting.filter(s => movies.length === 1 || items.some(x => x.file === s.file)).forEach(s => give(m, s));
+    if (m) waiting.filter(s => movies.length === m.length || items.some(x => x.file === s.file)).forEach(s => give(m, s));
     return left;
   }
   for (const s of waiting) {
@@ -1773,6 +1923,16 @@ function rememberLang(t) { if (t?.lang) { prefs.lang = t.lang; savePrefs(); } }
 
 async function loadTrack(t) {
   if (t.cues) return t;
+  if (t.inner) {
+    const mine = session; let got;
+    try { got = await readInnerSubs(t.movie.file, t.inner, () => mine === session, () => toast(say('readingInner'))); }
+    catch { throw trouble('innerUnreadable', { name: () => t.label }); }
+    if (!got) return t;             // the player was closed while reading
+    if (!got.all.length && !got.signs.length) throw trouble('subEmpty', { name: () => t.label });
+    t.used = 'utf-8'; t.ass = t.inner.kind === 'ass';
+    t.signs = setMaxEnds(got.signs); t.all = got.all; t.cues = visibleCues(got.all);
+    return t;
+  }
   if (!t.bytes) {
     if (t.file.size > 2e7) throw trouble('subTooLarge', { name: t.name });
     try { t.bytes = new Uint8Array(await t.file.arrayBuffer()); }
@@ -1791,13 +1951,13 @@ function preferredTrack(m) {
   if (m.rec.track === 'off') return null;
   const saved = m.tracks.find(t => t.key === m.rec.track);
   if (saved) return saved;
-  const full = m.tracks.filter(t => !t.forced);
+  const whole = m.tracks.filter(t => !t.forced), own = whole.filter(t => !t.inner), full = own.length ? own : whole;   // a file you added goes before what is inside the movie
   const main = l => l.split('-')[0];
   for (const l of [prefs.lang, ...(navigator.languages || [])].filter(Boolean)) {
     const hit = full.find(t => t.lang === l) || full.find(t => t.lang && main(t.lang) === main(l));
     if (hit) return hit;
   }
-  return full[0] || m.tracks[0] || null;
+  return full.find(t => t.def) || full[0] || m.tracks[0] || null;
 }
 
 /* ================================================================
@@ -1871,7 +2031,7 @@ const canPickFiles = !!window.showOpenFilePicker && !matchMedia('(pointer:coarse
 async function chooseFiles() {
   if (!canPickFiles) return inFiles.click();
   let picked;
-  try { picked = await window.showOpenFilePicker({ id: 'files', multiple: true, types: [{ description: tr('fileTypes'), accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.webm'], 'text/plain': ['.srt'] } }] }); }
+  try { picked = await window.showOpenFilePicker({ id: 'files', multiple: true, types: [{ description: tr('fileTypes'), accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.webm', '.mkv'], 'text/plain': ['.srt'] } }] }); }
   catch (e) { if (e.name !== 'AbortError') inFiles.click(); return; }
   openPicked(picked);
 }
@@ -1983,6 +2143,15 @@ function showList() {
   document.title = 'Takarir';
   const latest = paintList();
   if (latest) drawThumb(latest);
+  findAllInner();
+}
+// Paints the list again, but keeps the picture of the last movie and the focus.
+function repaintList() {
+  const before = $('.thumb'), held = document.activeElement, id = held.closest?.('.movie')?.dataset.id, text = held.textContent;
+  paintList();
+  const after = $('.thumb');
+  if (before && after) { before.setAttribute('aria-label', after.getAttribute('aria-label')); after.replaceWith(before); }
+  if (id) [...$$('.movie')].find(x => x.dataset.id === id)?.querySelectorAll('button').forEach(b => { if (b.textContent === text) b.focus(); });
 }
 function paintList() {
   const paired = movies.filter(m => m.tracks.length).length, locked = folders.filter(f => f.state === 'locked');
@@ -2081,7 +2250,7 @@ async function drawThumb(m) {
 /* ================================================================
    Player
    ================================================================ */
-const player = $('#player'), stage = $('#stage'), video = $('#video'), subsEl = $('#subs'), controls = $('#controls');
+const player = $('#player'), stage = $('#stage'), video = $('#video'), subsEl = $('#subs'), topsEl = $('#tops'), signsEl = $('#signs'), controls = $('#controls');
 const seek = $('#seek'), volume = $('#volume'), settings = $('#settings');
 let current = null, track = null, url = null, seekGoal = null, lastSave = 0, failed = false, session = 0;
 
@@ -2102,7 +2271,8 @@ async function play(m, at) {
   player.classList.remove('failed');
   $('#big-play').hidden = true;
   m.rec.at = Date.now();
-  subsEl.replaceChildren(); shownKey = '';
+  for (const el of [subsEl, topsEl, signsEl]) el.replaceChildren();
+  shownKey = shownSigns = '';
   seek.max = 0; paintTime(0);
 
   url = URL.createObjectURL(m.file);
@@ -2112,9 +2282,12 @@ async function play(m, at) {
   if (at > 0) video.currentTime = at;
   wake();
   video.play().catch(e => { if (mine === session && e.name === 'NotAllowedError') $('#big-play').hidden = false; });
-  checkAudio(m, mine);
+  const silent = checkAudio(m, mine);
 
+  await findInner(m);
+  if (mine !== session) return;
   const t = preferredTrack(m);
+  if (!t && m.pictures) silent.then(bad => setTimeout(() => { if (mine === session && !failed && !m.tracks.length) toast(say('innerPictures'), true); }, bad ? 7200 : 0));
   await selectTrack(t ? t.key : 'off', true);
 }
 function closePlayer() {
@@ -2330,10 +2503,226 @@ const CODECS = {
   avc1: 'H.264', avc3: 'H.264', hvc1: 'H.265 (HEVC)', hev1: 'H.265 (HEVC)', dvh1: 'Dolby Vision (HEVC)', dvhe: 'Dolby Vision (HEVC)',
   mp4v: 'MPEG-4 Part 2', av01: 'AV1', vp09: 'VP9', vp08: 'VP8', apch: 'ProRes', apcn: 'ProRes', ap4h: 'ProRes',
   mp4a: 'AAC', 'ac-3': 'Dolby Digital (AC-3)', 'ec-3': 'Dolby Digital Plus (E-AC-3)', 'ac-4': 'Dolby AC-4', mlpa: 'Dolby TrueHD',
-  dtsc: 'DTS', dtse: 'DTS', dtsh: 'DTS-HD', dtsl: 'DTS-HD', alac: 'Apple Lossless', fLaC: 'FLAC', Opus: 'Opus', '.mp3': 'MP3'
+  dtsc: 'DTS', dtse: 'DTS', dtsh: 'DTS-HD', dtsl: 'DTS-HD', alac: 'Apple Lossless', fLaC: 'FLAC', Opus: 'Opus', '.mp3': 'MP3',
+  mp1v: 'MPEG-1', mp2v: 'MPEG-2', div3: 'DivX 3', vc1: 'VC-1', theo: 'Theora', mp2: 'MP2', vorb: 'Vorbis', pcm: 'PCM', wma: 'WMA'
 };
+// Matroska (MKV, WebM) has its own codec names. These are the matching names from the list above.
+const MKV_CODECS = [
+  [/^V_MPEG4\/ISO\/AVC/, 'avc1'], [/^V_MPEGH\/ISO\/HEVC/, 'hvc1'], [/^V_AV1/, 'av01'], [/^V_VP9/, 'vp09'], [/^V_VP8/, 'vp08'],
+  [/^V_MPEG4\/ISO/, 'mp4v'], [/^V_MPEG4\/MS/, 'div3'], [/^V_MPEG2/, 'mp2v'], [/^V_MPEG1/, 'mp1v'], [/^V_THEORA/, 'theo'], [/^V_PRORES/, 'apcn'],
+  [/^A_AAC/, 'mp4a'], [/^A_AC3/, 'ac-3'], [/^A_EAC3/, 'ec-3'], [/^A_DTS/, 'dtsc'], [/^A_(TRUEHD|MLP)/, 'mlpa'], [/^A_ALAC/, 'alac'],
+  [/^A_FLAC/, 'fLaC'], [/^A_OPUS/, 'Opus'], [/^A_VORBIS/, 'vorb'], [/^A_PCM/, 'pcm'], [/^A_MPEG\/L3/, '.mp3'], [/^A_MPEG/, 'mp2']
+];
+// Older files wrap the Windows name of the codec instead.
+const FOURCC = { h264: 'avc1', x264: 'avc1', avc1: 'avc1', hevc: 'hvc1', xvid: 'mp4v', divx: 'mp4v', dx50: 'mp4v', fmp4: 'mp4v', div3: 'div3', wvc1: 'vc1', mpg2: 'mp2v' };
+const WAVE_TAG = { 0x01: 'pcm', 0x50: 'mp2', 0x55: '.mp3', 0xff: 'mp4a', 0x161: 'wma', 0x162: 'wma', 0x2000: 'ac-3', 0x2001: 'dtsc' };
+
+// An MKV is a tree of elements: id, size, content.
+const readPart = async (file, at, n) => new DataView(await file.slice(at, at + n).arrayBuffer());
+// Element header at o, or null. An unknown size (live recordings) becomes Infinity.
+function mkvHead(v, o) {
+  if (o >= v.byteLength) return null;
+  const a = Math.clz32(v.getUint8(o)) - 23;
+  if (a > 4 || o + a >= v.byteLength) return null;
+  let id = 0; for (let i = 0; i < a; i++) id = id * 256 + v.getUint8(o + i);
+  const p = o + a, b = Math.clz32(v.getUint8(p)) - 23;
+  if (b > 8 || p + b > v.byteLength) return null;
+  let size = v.getUint8(p) & (0xff >> b); for (let i = 1; i < b; i++) size = size * 256 + v.getUint8(p + i);
+  return { id, size: size >= 2 ** (7 * b) - 1 ? Infinity : size, body: p + b };
+}
+function mkvEach(v, from, to, fn) {
+  for (let o = from, e; o < to && (e = mkvHead(v, o)); o = e.body + e.size) fn(e.id, e.body, Math.min(e.body + e.size, to));
+}
+const mkvNum = (v, from, to) => { let n = 0; for (let o = from; o < to; o++) n = n * 256 + v.getUint8(o); return n; };
+const mkvBytes = (v, from, to) => new Uint8Array(v.buffer, v.byteOffset + from, to - from);
+const mkvText = (v, from, to) => new TextDecoder().decode(mkvBytes(v, from, to)).replace(/\0.*$/s, '');
+const MKV = { segment: 0x18538067, seekHead: 0x114D9B74, info: 0x1549A966, tracks: 0x1654AE6B, cluster: 0x1F43B675, cues: 0x1C53BB6B };
+
+// Reads the parts around the film: codecs, the subtitles inside, and where to find them. Kept, since several places ask.
+const mkvInfo = new WeakMap();
+function readMkv(file) {
+  if (!mkvInfo.has(file)) mkvInfo.set(file, readMkvInfo(file));
+  return mkvInfo.get(file);
+}
+async function readMkvInfo(file) {
+  const found = { subs: [], pictures: 0, scale: 1e6, start: 0, end: 0, seek: {} };
+  const first = await readPart(file, 0, 64), ebml = mkvHead(first, 0);
+  const seg = await readPart(file, ebml.body + ebml.size, 16), s = mkvHead(seg, 0);
+  if (s?.id !== MKV.segment) return found;
+  found.start = ebml.body + ebml.size + s.body;
+  found.end = Math.min(found.start + s.size, file.size);
+  const parts = {
+    [MKV.seekHead]: v => mkvEach(v, 0, v.byteLength, (id, from, to) => {
+      if (id !== 0x4DBB) return;
+      let what = 0, where = 0;
+      mkvEach(v, from, to, (k, a, b) => { if (k === 0x53AB) what = mkvNum(v, a, b); if (k === 0x53AC) where = mkvNum(v, a, b); });
+      found.seek[what] ??= found.start + where;
+    }),
+    [MKV.info]: v => mkvEach(v, 0, v.byteLength, (id, a, b) => { if (id === 0x2AD7B1) found.scale = mkvNum(v, a, b) || 1e6; }),
+    [MKV.tracks]: v => mkvEach(v, 0, v.byteLength, (id, from, to) => { if (id === 0xAE) addMkvTrack(found, v, from, to); })
+  };
+  const seen = new Set();
+  const read = async at => {      // reads one part, and returns where the next one starts
+    const e = mkvHead(await readPart(file, at, 16), 0);
+    if (!e || e.id === MKV.cluster) return 0;
+    if (parts[e.id] && !seen.has(at)) { seen.add(at); if (e.size > 1e8) return 0; parts[e.id](await readPart(file, at + e.body, e.size)); seen.add(e.id); }
+    return at + e.body + e.size;
+  };
+  for (let at = found.start, n = 0; at && at < found.end && n < 200; n++) at = await read(at);
+  for (const id of [MKV.seekHead, MKV.info, MKV.tracks]) if (found.seek[id] && !(id !== MKV.seekHead && seen.has(id))) await read(found.seek[id]);
+  return found;
+}
+function addMkvTrack(found, v, from, to) {
+  const t = { no: 0, type: 0, codec: '', def: true, forced: false, sdh: false, title: '', lang: 'eng', bcp: '', head: null, pack: null };
+  mkvEach(v, from, to, (k, a, b) => {
+    if (k === 0xD7) t.no = mkvNum(v, a, b);
+    else if (k === 0x83) t.type = mkvNum(v, a, b);
+    else if (k === 0x86) t.codec = mkvText(v, a, b);
+    else if (k === 0x63A2) t.head = mkvBytes(v, a, b);
+    else if (k === 0x88) t.def = mkvNum(v, a, b) !== 0;
+    else if (k === 0x55AA) t.forced = mkvNum(v, a, b) === 1;
+    else if (k === 0x55AB) t.sdh = mkvNum(v, a, b) === 1;
+    else if (k === 0x536E) t.title = mkvText(v, a, b).trim();
+    else if (k === 0x22B59C) t.lang = mkvText(v, a, b);
+    else if (k === 0x22B59D) t.bcp = mkvText(v, a, b);
+    else if (k === 0x6D80) mkvEach(v, a, b, (id, c, d) => {
+      if (id !== 0x6240) return;
+      const p = { scope: 1, algo: 0, start: null, bad: !!t.pack };    // more than one layer is not supported
+      mkvEach(v, c, d, (x, e, f) => {
+        if (x === 0x5032) p.scope = mkvNum(v, e, f);
+        else if (x === 0x5033 && mkvNum(v, e, f)) p.bad = true;       // encrypted
+        else if (x === 0x5034) mkvEach(v, e, f, (y, g, h) => { if (y === 0x4254) p.algo = mkvNum(v, g, h); else if (y === 0x4255) p.start = mkvBytes(v, g, h); });
+      });
+      t.pack = p;
+    });
+  });
+  let codec = MKV_CODECS.find(([re]) => re.test(t.codec))?.[1] || t.codec;
+  if (t.codec === 'V_MS/VFW/FOURCC' && t.head?.length >= 20) { const cc = String.fromCharCode(...t.head.subarray(16, 20)); codec = FOURCC[cc.toLowerCase()] || cc; }
+  if (t.codec === 'A_MS/ACM' && t.head?.length >= 2) codec = WAVE_TAG[t.head[0] + t.head[1] * 256] || t.codec;
+  if (t.type === 1) found.video ??= codec;
+  if (t.type === 2) (found.audio ??= []).push(codec);
+  if (t.type !== 17) return;
+  t.kind = /^S_(?:TEXT\/)?(?:ASS|SSA)$/.test(t.codec) ? 'ass' : /^S_TEXT\/(?:UTF8|ASCII|WEBVTT)$/.test(t.codec) ? 'text' : '';
+  if (t.kind && !(t.pack && (t.pack.bad || ![0, 3].includes(t.pack.algo)))) found.subs.push(t); else found.pictures++;
+}
+
+/* ---- Subtitles inside an MKV ----
+   The index at the end of the file usually says where each line is, so only those small pieces are read.
+   Without that, the whole film is read once, a few megabytes at a time. */
+async function unpack(bytes, pack, scope) {
+  if (!pack || !(pack.scope & scope)) return bytes;
+  if (pack.algo === 3) { const s = pack.start || [], out = new Uint8Array(s.length + bytes.length); out.set(s); out.set(bytes, s.length); return out; }
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+}
+// One line: a block, alone or in a group with its length. from–to is the content of the element.
+function mkvBlock(v, id, from, to) {
+  let a = from, b = to, dur = null;
+  if (id === 0xA0) { a = -1; mkvEach(v, from, to, (k, x, y) => { if (k === 0xA1) { a = x; b = y; } else if (k === 0x9B) dur = mkvNum(v, x, y); }); }
+  if (a < 0 || a >= b) return null;
+  const n = Math.clz32(v.getUint8(a)) - 23;
+  if (n > 8 || a + n + 3 > b) return null;
+  let no = v.getUint8(a) & (0xff >> n); for (let i = 1; i < n; i++) no = no * 256 + v.getUint8(a + i);
+  return { no, at: v.getInt16(a + n), dur, bytes: mkvBytes(v, a + n + 3, b).slice() };
+}
+async function readMkvIndex(file, info) {
+  const index = new Map(), at = info.seek[MKV.cues];
+  if (!at) return index;
+  const e = mkvHead(await readPart(file, at, 16), 0);
+  if (e?.id !== MKV.cues || e.size > 1e8) return index;
+  const v = await readPart(file, at + e.body, e.size);
+  mkvEach(v, 0, v.byteLength, (id, from, to) => {
+    if (id !== 0xBB) return;
+    let time = 0; const spots = [];
+    mkvEach(v, from, to, (k, a, b) => {
+      if (k === 0xB3) time = mkvNum(v, a, b);
+      if (k !== 0xB7) return;
+      const s = { no: 0, cluster: 0, rel: -1, dur: null };
+      mkvEach(v, a, b, (x, c, d) => { const n = mkvNum(v, c, d); if (x === 0xF7) s.no = n; else if (x === 0xF1) s.cluster = info.start + n; else if (x === 0xF0) s.rel = n; else if (x === 0xB2) s.dur = n; });
+      spots.push(s);
+    });
+    for (const s of spots) { if (!index.has(s.no)) index.set(s.no, []); index.get(s.no).push({ ...s, time }); }
+  });
+  return index;
+}
+const inBatches = async (list, n, fn) => { for (let i = 0; i < list.length; i += n) await Promise.all(list.slice(i, i + n).map(fn)); };
+async function linesByIndex(file, spots) {
+  const starts = new Map(spots.map(s => [s.cluster, 0]));
+  await inBatches([...starts.keys()], 64, async c => { const e = mkvHead(await readPart(file, c, 16), 0); if (e?.id === MKV.cluster) starts.set(c, c + e.body); });
+  if (spots.some(s => !starts.get(s.cluster))) return null;
+  spots = spots.map(s => ({ ...s, at: starts.get(s.cluster) + s.rel })).sort((a, b) => a.at - b.at);
+  const groups = [];              // neighbours are read together
+  for (const s of spots) { const g = groups.at(-1); if (g && s.at - g.at(-1).at < 32768 && s.at - g[0].at < 1e6) g.push(s); else groups.push([s]); }
+  let ok = true; const out = [];
+  await inBatches(groups, 32, async g => {
+    const base = g[0].at, v = await readPart(file, base, g.at(-1).at - base + 4096);
+    for (const s of g) {
+      let d = v, o = s.at - base, e = mkvHead(d, o);
+      if (!e || (e.id !== 0xA0 && e.id !== 0xA3) || e.size > 5e6) { ok = false; return; }
+      if (e.body + e.size > d.byteLength) { d = await readPart(file, s.at, e.body - o + e.size); o = 0; e = mkvHead(d, 0); }
+      const b = mkvBlock(d, e.id, e.body, Math.min(e.body + e.size, d.byteLength));
+      if (!b || b.no !== s.no) { ok = false; return; }
+      out.push({ no: b.no, start: s.time, dur: b.dur ?? s.dur, bytes: b.bytes });
+    }
+  });
+  return ok ? out : null;
+}
+async function linesByReading(file, info, alive) {
+  const STEP = 4 << 20, want = new Set(info.subs.map(s => s.no)), out = [];
+  let v = new DataView(new ArrayBuffer(0)), base = 0, time = 0;
+  const have = async (at, n) => { if (at < base || at + n > base + v.byteLength) { v = await readPart(file, at, Math.max(STEP, n)); base = at; } };
+  for (let at = info.start; at < info.end;) {
+    if (!alive()) return null;
+    await have(at, 16);
+    const e = mkvHead(v, at - base);
+    if (!e) break;
+    const body = base + e.body;
+    if (e.id === MKV.cluster) { at = body; continue; }          // go inside
+    if (e.size === Infinity) break;
+    if (e.id === 0xE7) { await have(body, e.size); time = mkvNum(v, body - base, body - base + e.size); }
+    else if ((e.id === 0xA0 || e.id === 0xA3) && e.size < 5e6) {
+      await have(body, Math.min(e.size, 64));
+      // The track number is at the start, so film and sound are passed over without reading them.
+      const o = body - base, inner = e.id === 0xA0 ? mkvHead(v, o) : null, p = inner?.id === 0xA1 ? inner.body : o, n = p < v.byteLength ? v.getUint8(p) & 0x7f : 0;
+      if (e.id === 0xA0 && inner?.id !== 0xA1 || v.getUint8(p) < 0x80 || want.has(n)) {
+        await have(body, e.size);
+        const b = body - base + e.size <= v.byteLength && mkvBlock(v, e.id, body - base, body - base + e.size);
+        if (b && want.has(b.no)) out.push({ no: b.no, start: time + b.at, dur: b.dur, bytes: b.bytes });
+      }
+    }
+    at = body + e.size;
+  }
+  return out;
+}
+// → { all: dialogue, signs: text that belongs somewhere in the picture }
+async function readInnerSubs(file, sub, alive, slow) {
+  const info = await readMkv(file);
+  info.index ??= readMkvIndex(file, info).catch(() => new Map());
+  const spots = (await info.index).get(sub.no);
+  let lines = spots?.every(s => s.rel >= 0) ? await linesByIndex(file, spots) : null;
+  if (!lines) {
+    if (!info.read) { slow(); info.read = linesByReading(file, info, alive).then(l => { if (!l) info.read = null; return l; }, e => { info.read = null; throw e; }); }
+    lines = (await info.read)?.filter(l => l.no === sub.no);
+    if (!lines) return null;
+  }
+  const events = [], sec = info.scale / 1e9;
+  for (const l of lines) {
+    const text = new TextDecoder().decode(await unpack(l.bytes, sub.pack, 1)).replace(/\0+$/, '');
+    events.push({ start: l.start * sec, end: l.dur ? (l.start + l.dur) * sec : 0, text });
+  }
+  events.sort((a, b) => a.start - b.start);
+  if (sub.kind === 'ass') return parseASS(new TextDecoder().decode(await unpack(sub.head || new Uint8Array(), sub.pack, 2)), events);
+  const all = [];
+  for (const { start, end, text } of events) {
+    const runs = parseMarkup(text.replace(/\r\n?/g, '\n').replace(/<\/?(?:c|v|lang|ruby|rt)\b[^>]*>|<\d\d:[\d:.]+>/g, '').split('\n').map(l => l.trim()).filter(Boolean).join('\n'));
+    const plain = runs.map(r => r.text).join('').trim();
+    if (plain) all.push({ start, end: end > start ? end : start + readingTime(plain), runs, plain });
+  }
+  return { all, signs: [] };
+}
 // Reads only the small index of the MP4 (its "moov" box) to learn which codecs are inside.
 async function readCodecs(file) {
+  const magic = await file.slice(0, 4).arrayBuffer();
+  if (magic.byteLength === 4 && new DataView(magic).getUint32(0) === 0x1A45DFA3) return readMkv(file);
   const cc = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
   const found = {};
   const walk = (v, from, to, trak) => {
@@ -2398,8 +2787,9 @@ async function fail() {
 async function checkAudio(m, mine) {
   let c; try { c = await readCodecs(m.file); } catch { return; }
   if (mine !== session || failed || !c.audio?.length) return;
-  const bad = c.audio.every(a => !/^(mp4a|\.mp3|Opus|fLaC)$/.test(a) && !video.canPlayType(`audio/mp4; codecs="${a}"`));
+  const bad = c.audio.every(a => !/^(mp4a|\.mp3|Opus|fLaC|vorb|pcm)$/.test(a) && !video.canPlayType(`audio/mp4; codecs="${a}"`));
   if (bad) toast(say('silentMovie', { codec: CODECS[c.audio[0]] || c.audio[0] }), true);
+  return bad;
 }
 $('#fail-back').onclick = goBack;
 $('#btn-back').onclick = goBack;
@@ -2525,13 +2915,33 @@ function lastStarted(cues, s) {          // index of the last cue with start <= 
   while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start <= s) lo = mid + 1; else hi = mid; }
   return lo - 1;
 }
-function activeCues(t, v) {
+function activeCues(t, v, cues = t.cues) {
   const s = toSub(t.adj, v) + EPS, out = [];
-  for (let i = lastStarted(t.cues, s); i >= 0 && t.cues[i].maxEnd > s; i--) if (t.cues[i].end > s) out.unshift(i);
+  for (let i = lastStarted(cues, s); i >= 0 && cues[i].maxEnd > s; i--) if (cues[i].end > s) out.unshift(i);
   return out;
 }
 
-let shownKey = '', styleTouched = 0;
+// A title or sign, at its own place in the picture. The size of #signs makes 1em one unit of the subtitle file.
+function drawSign(s) {
+  const em = s.fs0 * 0.87 * s.sy / 100, css = ([r, g, b], a) => `rgba(${r},${g},${b},${((255 - a) / 255).toFixed(2)})`, w = clamp(s.bord / (em || 1), 0, 0.2);
+  const ring = w && !s.st.box ? Array.from({ length: 12 }, (_, i) => `${(Math.cos(i * Math.PI / 6) * w).toFixed(3)}em ${(Math.sin(i * Math.PI / 6) * w).toFixed(3)}em .02em ${css(s.line, s.lineA)}`).join(',') : 'none';
+  const el = h('div', { class: 'sign', dir: 'auto' });
+  Object.assign(el.style, {
+    left: `${s.x}%`, top: `${s.y}%`, fontSize: `${em.toFixed(2)}em`, fontFamily: `"${s.font.replace(/[^\p{L}\p{N} _-]/gu, '')}",${FONTS.sans}`, textShadow: ring,
+    textAlign: ['left', 'center', 'right'][s.ax / 50], transformOrigin: `${s.ax}% ${s.ay}%`,
+    transform: `translate(${-s.ax}%,${-s.ay}%) rotate(${-s.turn}deg) scaleX(${(s.sx / (s.sy || 100)).toFixed(3)})`
+  });
+  if (s.wide) el.style.maxWidth = `${s.wide}%`;
+  if (s.st.box) el.style.background = css(s.line, s.lineA);
+  for (const r of s.runs) {
+    const span = h('span', {}, r.text);
+    Object.assign(span.style, { color: css(r.color, r.a), fontSize: r.fs === s.fs0 ? '' : `${(r.fs / s.fs0).toFixed(3)}em`, fontWeight: r.b ? '700' : '400', fontStyle: r.i ? 'italic' : '', textDecoration: r.u ? 'underline' : '' });
+    el.append(span);
+  }
+  return el;
+}
+
+let shownKey = '', shownSigns = '', styleTouched = 0;
 function tick() {
   if (!current) return;
   const active = track?.cues && !failed ? activeCues(track, now()) : [];
@@ -2539,10 +2949,18 @@ function tick() {
   const key = sample ? 'sample' : track ? `${track.key}/${track.adj.enc}/${active}` : '';
   if (key !== shownKey) {
     shownKey = key;
-    subsEl.replaceChildren(...(sample
-      ? [h('div', { class: 'cue' }, tr('sample'))]
-      : active.map(i => { const d = h('div', { class: 'cue' }); d.append(renderRuns(track.cues[i].runs)); return d; })));
+    const line = i => { const d = h('div', { class: 'cue', dir: 'auto' }); d.append(renderRuns(track.cues[i].runs)); return d; };
+    const low = active.filter(i => !track.cues[i].top);
+    if (track?.ass) low.reverse();   // in ASS, the first of two lines stays at the bottom
+    subsEl.replaceChildren(...(sample ? [h('div', { class: 'cue' }, tr('sample'))] : low.map(line)));
+    topsEl.replaceChildren(...active.filter(i => track.cues[i].top).map(line));
     placeSubs();
+  }
+  const signs = track?.signs?.length && !failed ? activeCues(track, now(), track.signs) : [], signKey = signs.length ? `${track.key}/${signs}` : '';
+  if (signKey !== shownSigns) {
+    shownSigns = signKey;
+    if (signs.length) signsEl.style.fontSize = `${pic.height / track.signs[0].resY}px`;
+    signsEl.replaceChildren(...signs.map(i => track.signs[i]).sort((a, b) => a.layer - b.layer).map(drawSign));
   }
   markLines(active);
 }
@@ -2552,7 +2970,7 @@ async function selectTrack(key, initial) {
   if (t) {
     try { await loadTrack(t); }
     catch (e) { if (m === current) { toast(e.say || e.message, true); if (initial) refreshTrackUI(); } return; }
-    if (m !== current) return;
+    if (m !== current || !t.cues) return;
   }
   cancelPick();
   if (t !== track) driftOpen = driftUsed = false;
@@ -2602,8 +3020,10 @@ function layout() {
   const top = st.lift && st.place === 'bar' ? 0 : Math.round((H - ht) / 2);
   Object.assign(video.style, { width: `${w}px`, height: `${ht}px`, left: `${Math.round((W - w) / 2)}px`, top: `${top}px` });
   pic = { top, height: ht };
+  Object.assign(signsEl.style, { left: video.style.left, top: video.style.top, width: video.style.width, height: video.style.height });
+  if (track?.signs?.length) signsEl.style.fontSize = `${ht / track.signs[0].resY}px`;
   // 100% is 4.25% of the player height; narrow phone screens are capped by width.
-  subsEl.style.fontSize = `${(Math.min(H, W) * 0.0425 * st.size / 100).toFixed(2)}px`;
+  topsEl.style.fontSize = subsEl.style.fontSize = `${(Math.min(H, W) * 0.0425 * st.size / 100).toFixed(2)}px`;
   $('#bar-hint').hidden = !(st.place === 'bar' && H - ht < H * 0.03);
   placeSubs();
 }
@@ -2625,6 +3045,7 @@ function placeSubs() {
   bottom = Math.min(bottom, H - (bar ? 0 : pic.top) - subsEl.offsetHeight - H * 0.01);
   if (!player.classList.contains('idle')) bottom = Math.max(bottom, controls.offsetHeight + 8);
   subsEl.style.bottom = `${Math.max(0, bottom).toFixed(1)}px`;
+  topsEl.style.top = `${Math.max(pic.top + pic.height * 0.035, player.classList.contains('idle') ? 0 : 72).toFixed(1)}px`;
   const v = $('#vpos');
   if (!settings.hidden && document.activeElement !== v || st.barPos === null && st.picPos === null) { v.value = Math.round(pos); paintRange(v); }
   $('#vpos-out').textContent = percent(pos);
@@ -2707,7 +3128,7 @@ for (const k of ['hideSounds', 'hideAds']) {
 $('#encoding').append(h('option', { value: 'auto' }), ...ENCODINGS.map(v => h('option', { value: v, 'data-i18n': 'enc_' + v })));
 function paintEncoding() {
   const s = $('#encoding');
-  s.disabled = !track;
+  s.disabled = !track || !!track.inner;   // text inside an MKV is always UTF-8
   s.value = track?.adj.enc || 'auto';
   s.options[0].textContent = track && track.adj.enc === 'auto' ? tr('autoNow', { encoding: tr('enc_' + track.used) }) : tr('auto');
 }
@@ -2889,7 +3310,7 @@ function buildLines() {
   if (query) runSearch();
 }
 
-const paintNoLines = () => { $('#no-lines').textContent = track ? tr(track.cues.length ? 'noLines' : 'allHidden') : ''; };
+const paintNoLines = () => { $('#no-lines').textContent = track ? tr(track.cues.length ? 'noLines' : track.all.length ? 'allHidden' : 'onlySigns') : ''; };
 
 /* Search: ignores case and accents, and treats a line break like a space. */
 let query = '', found = null;   // found: number of hits shown next to the search box
@@ -3144,10 +3565,7 @@ function relabel() {
   if (toastEl.classList.contains('on')) paintToast();
   if (current) { paintTime(seekGoal ?? now()); if (shownKey === 'sample') shownKey = null; tick(); }
   if (view !== 'list') return;
-  const before = $('.thumb');
-  paintList();
-  const after = $('.thumb');
-  if (before && after) { before.setAttribute('aria-label', after.getAttribute('aria-label')); after.replaceWith(before); }   // keeps its picture
+  repaintList();
 }
 
 paintLabels(); applyStyle(); applyVolume(); applyRate(); paintBoost(); refreshTrackUI();

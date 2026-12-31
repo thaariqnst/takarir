@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](README.id.md)
 
-A video player for local MP4 movies with separate SRT subtitles. It runs in your browser, with nothing to install.
+A video player for local MP4 and MKV movies. It shows separate SRT subtitles and the ones inside MKV files. It runs in your browser, with nothing to install.
 
 **[Open Takarir](https://thaariqnst.github.io/takarir/)**
 
@@ -27,6 +27,7 @@ The website and the downloaded file save your progress separately.
 - **One-click sync.** Click the line you hear, and the delay is set for you.
 - **Drift correction.** Fixes subtitles that slip further out of sync, with two points or a frame rate preset.
 - **Automatic pairing.** Matches subtitles to movies by name, and recognizes the language from names like `Movie.en.srt` or `2_English.srt`.
+- **Subtitles inside MKV files.** Switch between all languages in the file, handy for anime. Titles and signs keep their place in the picture.
 - **Picks up where you left off.** Remembers the position, subtitle, and delay of each movie.
 - **Subtitles in the black bar.** Keeps text off the picture, with adjustable font, size, colors, and position.
 - **Dialogue tools.** Repeat the last line, search all lines, or make voices clearer.
@@ -59,7 +60,9 @@ Your movies and subtitles stay on your computer and are never uploaded, on the w
 ## Good to know
 
 - Chrome is recommended. Takarir has been tested in Chrome on macOS. Edge should work too, but it has not been tested yet, and neither have other browsers and systems.
-- Works best with H.264 video and AAC audio. Other formats, such as HEVC, depend on your browser and computer. MKV is not supported.
+- Works best with H.264 video and AAC audio. Other formats, such as HEVC, depend on your browser and computer.
+- MKV files with Dolby Digital (AC-3, E-AC-3), TrueHD, or DTS audio play without sound in Chrome. Takarir tells you when that happens.
+- Subtitles inside MKV files work in the ASS, SSA, SRT, and WebVTT formats. Animation and fonts packed in the file are not used. Picture subtitles (PGS, VobSub) are not supported.
 - Chrome may ask for access to your folders again after you close the page.
 - Progress and settings are saved in the browser. Clearing its site data removes them.
 

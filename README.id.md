@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Pemutar video untuk film MP4 di komputer dengan file subtitle SRT terpisah. Takarir berjalan di browser, tanpa perlu dipasang.
+Pemutar video untuk film MP4 dan MKV di komputer dengan file subtitle SRT terpisah atau subtitle di dalam file MKV. Takarir berjalan di browser, tanpa perlu dipasang.
 
 **[Buka Takarir](https://thaariqnst.github.io/takarir/)**
 
@@ -25,6 +25,7 @@ Situs web dan file unduhan menyimpan posisi film dan pengaturan secara terpisah.
 - **Sync sekali klik.** Klik dialog yang sedang terdengar, lalu delay diatur otomatis.
 - **Koreksi subtitle yang makin meleset.** Pakai dua titik atau pilihan frame rate.
 - **Dipasangkan otomatis.** Subtitle dicocokkan dengan film dari namanya, dan bahasanya dikenali dari nama seperti `Movie.id.srt` atau `3_Indonesian.srt`.
+- **Subtitle di dalam MKV.** Pilih semua bahasa yang ada di dalam filenya, cocok untuk anime. Judul dan tulisan tetap di posisinya di gambar.
 - **Lanjut dari posisi terakhir.** Posisi, subtitle, dan delay diingat untuk setiap film.
 - **Subtitle di bar hitam.** Teks tidak menutupi gambar. Font, ukuran, warna, dan posisinya bisa diatur.
 - **Alat bantu dialog.** Ulang dialog terakhir, cari dialog, atau perjelas suara percakapan.
@@ -55,7 +56,9 @@ Film dan subtitle tetap di komputermu dan tidak pernah diunggah, termasuk saat m
 ## Yang perlu diketahui
 
 - Disarankan memakai Chrome. Takarir sudah diuji di Chrome di macOS. Edge seharusnya juga bisa, tetapi belum diuji, begitu pula browser dan sistem lain.
-- Paling cocok untuk video H.264 dengan audio AAC. Format lain seperti HEVC tergantung browser dan komputer. MKV tidak didukung.
+- Paling cocok untuk video H.264 dengan audio AAC. Format lain seperti HEVC tergantung browser dan komputer.
+- File MKV dengan audio Dolby Digital (AC-3, E-AC-3), TrueHD, atau DTS diputar tanpa suara di Chrome. Takarir memberi tahu kalau ini terjadi.
+- Subtitle di dalam MKV didukung untuk format ASS, SSA, SRT, dan WebVTT. Animasi dan font bawaan file tidak dipakai. Subtitle berupa gambar (PGS, VobSub) tidak didukung.
 - Chrome bisa meminta izin akses folder lagi setelah halaman ditutup.
 - Posisi film dan pengaturan disimpan di browser. Menghapus data situs di browser juga menghapusnya.
 
