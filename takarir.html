@@ -62,7 +62,7 @@ svg{display:block;width:24px;height:24px;flex:none}
 
 /* Start and list ------------------------------------------------ */
 .page{min-height:100%;display:flex;flex-direction:column;padding:32px 40px;gap:32px}
-.brand{font-size:20px;font-weight:700}
+.brand{flex:none;font-size:20px;font-weight:700}
 #drop{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 24px;border:1.5px dashed var(--edge);border-radius:16px;text-align:center;transition:border-color .15s,background .15s}
 .dragging #drop{border-color:var(--accent);background:var(--panel)}
 #drop h1{max-width:760px;font-size:clamp(34px,5.4vw,56px);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
@@ -78,13 +78,14 @@ svg{display:block;width:24px;height:24px;flex:none}
 .lang option{background:var(--field);color:var(--text)}
 #list{gap:40px}
 #list header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
-#list header .lang{margin-left:auto}
-#list header div:last-child{display:flex;flex-wrap:wrap;gap:8px}
+.tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.install{position:relative;gap:8px;padding:0 16px 0 14px;color:var(--accent);text-decoration:none}
+.install svg{width:20px;height:20px}
+#list header>div:last-child{display:flex;flex-wrap:wrap;gap:8px}
 #list main{width:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 #list h1{font-size:36px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
 #list-sub{max-width:640px;font-size:16px;color:var(--muted)}
 #open-all{margin-top:20px}
-#list footer{width:100%;max-width:960px;margin:0 auto}
 #folders{display:flex;flex-direction:column;gap:32px}
 .folder-head{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
 .folder-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;margin-right:auto;text-align:left;border-radius:var(--radius)}
@@ -317,6 +318,8 @@ kbd+kbd{margin-left:4px}
   #time{margin-left:4px;font-size:14px}
 }
 @media (max-width:480px){
+  .install{width:44px;padding:0}
+  .install span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .icon,#btn-cc,#btn-mute,#btn-repeat{width:40px}
   #btn-speed{min-width:44px}
   #time .total{display:none}
@@ -335,6 +338,7 @@ kbd+kbd{margin-left:4px}
   <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></g></symbol>
   <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
   <symbol id="i-unfull" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -353,7 +357,10 @@ kbd+kbd{margin-left:4px}
 <div class="page" id="start">
   <header>
     <div class="brand">Takarir</div>
-    <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+    <div class="tools">
+      <a class="btn install" href="install.html" target="_blank" data-i18n-title="installApp" hidden><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="installApp"></span></a>
+      <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+    </div>
   </header>
   <main id="drop">
     <h1 data-i18n="startTitle"></h1>
@@ -363,21 +370,23 @@ kbd+kbd{margin-left:4px}
       <button class="btn big" data-act="files" data-i18n="chooseFiles"></button>
     </div>
   </main>
-  <footer><span data-i18n="filesStay"></span><a class="link install" href="install.html" target="_blank" data-i18n="installApp" hidden></a><span data-i18n="formats"></span></footer>
+  <footer><span data-i18n="filesStay"></span><span data-i18n="formats"></span></footer>
 </div>
 
 <!-- Movie list -->
 <div class="page" id="list" hidden>
   <header>
     <div class="brand">Takarir</div>
-    <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+    <div class="tools">
+      <a class="btn install" href="install.html" target="_blank" data-i18n-title="installApp" hidden><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="installApp"></span></a>
+      <div class="lang"><svg aria-hidden="true"><use href="#i-globe"/></svg><select data-i18n-aria-label="uiLanguage" data-i18n-title="uiLanguage"></select></div>
+    </div>
     <div><button class="btn" data-act="files" data-i18n="addFiles"></button><button class="btn" data-act="folder" data-i18n="addFolder"></button></div>
   </header>
   <main>
     <div><h1 id="list-title" tabindex="-1"></h1><p id="list-sub"></p><button class="btn big primary" id="open-all" hidden data-i18n="allowAll"></button></div>
     <div id="folders"></div>
   </main>
-  <footer class="install" hidden><a class="link" href="install.html" target="_blank" data-i18n="installApp"></a></footer>
 </div>
 
 <!-- Player -->
@@ -613,8 +622,8 @@ const LOCALES = {
     chooseFolder: 'Choose folder',
     chooseFiles: 'Choose files',
     filesStay: 'Files stay on your computer. Nothing is uploaded.',
-    formats: 'MP4 or MKV video, SRT subtitles',
-    installApp: 'Install as an app',
+    formats: 'Supports common video formats and SRT subtitles',
+    installApp: 'Install app',
     pickFiles: 'Choose movies and subtitles',
     pickFolder: 'Choose a folder',
     pickSubs: 'Choose subtitles',
@@ -917,8 +926,8 @@ const LOCALES = {
     chooseFolder: 'Pilih folder',
     chooseFiles: 'Pilih file',
     filesStay: 'File tetap di komputer ini. Tidak ada yang diunggah.',
-    formats: 'Video MP4 atau MKV, subtitle SRT',
-    installApp: 'Install sebagai aplikasi',
+    formats: 'Mendukung format video umum dan subtitle SRT',
+    installApp: 'Install aplikasi',
     pickFiles: 'Pilih film dan subtitle',
     pickFolder: 'Pilih folder',
     pickSubs: 'Pilih subtitle',
